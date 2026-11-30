@@ -157,8 +157,10 @@ export async function run(stripe, mode, { key, srv = server, log = say, live = t
     log(`${good ? 'OK ' : '!! '} ${text}`)
   }
 
-  const account = await stripe.get('/account')
-  if (live) {
+  // A restricted key may not read the account; that is not needed for the rest.
+  const account = live ? await stripe.get('/account').catch(() => null) : null
+  if (live && !account) log('..  account status: this key may not read it, look in Stripe')
+  if (account) {
     ok(account.details_submitted && account.charges_enabled, `account can take payments${account.charges_enabled ? '' : ': NO, finish the activation in Stripe'}`)
     ok(account.payouts_enabled, `payouts to your bank${account.payouts_enabled ? '' : ': off, add a bank account in Stripe'}`)
   }
