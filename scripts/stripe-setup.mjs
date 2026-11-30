@@ -268,9 +268,7 @@ if (process.argv[1]?.endsWith('stripe-setup.mjs')) {
     const stripe = client(key)
     if (mode === 'setup') {
       const { ready } = await run(stripe, 'check')
-      const yes = await ask(ready ? '
-Prices exist. Update the customer portal if needed? (yes/no) ' : '
-Create the 7 new prices and update the customer portal? (yes/no) ')
+      const yes = await ask(ready ? '\nPrices exist. Update the customer portal if needed? (yes/no) ' : '\nCreate the 7 new prices and update the customer portal? (yes/no) ')
       if (!/^y(es)?$/i.test(yes)) console.log('Nothing was changed.')
       else {
         console.log('')
