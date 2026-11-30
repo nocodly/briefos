@@ -240,15 +240,38 @@ function ask(question) {
   })
 }
 
+// The key is never shown: one * per character, so you can see a paste arrived.
 function askKey() {
-  return new Promise((resolve) => {
-    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true })
-    rl.question('Stripe secret key (hidden): ', (k) => {
-      rl.close()
-      process.stdout.write('\n')
-      resolve(k.trim())
-    })
-    rl._writeToOutput = () => {} // hides what is typed
+  const { stdin, stdout } = process
+  stdout.write('Stripe secret key (shown as *, then press Enter): ')
+  if (!stdin.isTTY) return ask('')
+  return new Promise((resolve, reject) => {
+    let key = ''
+    stdin.setRawMode(true)
+    stdin.setEncoding('utf8')
+    stdin.resume()
+    const done = (fn, v) => {
+      stdin.off('data', onData)
+      stdin.setRawMode(false)
+      stdin.pause()
+      stdout.write('\n')
+      fn(v)
+    }
+    const onData = (chunk) => {
+      // Bracketed paste wraps the text in escape sequences.
+      for (const c of chunk.replace(/\x1b\[\d+~/g, '')) {
+        if (c === '\r' || c === '\n') return done(resolve, key.trim())
+        if (c === '\x03') return done(reject, new Error('cancelled'))
+        if (c === '\x7f' || c === '\b') {
+          if (key) stdout.write('\b \b')
+          key = key.slice(0, -1)
+        } else if (c >= ' ') {
+          key += c
+          stdout.write('*')
+        }
+      }
+    }
+    stdin.on('data', onData)
   })
 }
 
