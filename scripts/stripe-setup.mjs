@@ -14,7 +14,7 @@
 // the price they were bought at.
 // =============================================================================
 
-import { readFileSync } from 'node:fs'
+import { appendFileSync, readFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 
 const API = process.env.STRIPE_API_BASE ?? 'https://api.stripe.com'
@@ -87,6 +87,12 @@ export function client(key) {
   return { get: (p, q) => req('GET', p, q), post: (p, b, idem) => req('POST', p, b, idem), list }
 }
 
+// Optional copy of the report (STRIPE_SETUP_LOG=file). Never contains the key.
+const say = (text) => {
+  console.log(text)
+  if (process.env.STRIPE_SETUP_LOG) appendFileSync(process.env.STRIPE_SETUP_LOG, text + '\n')
+}
+
 const usd = (c) => '$' + (c % 100 ? (c / 100).toFixed(2) : c / 100)
 const idOf = (x) => (typeof x === 'string' ? x : x?.id)
 
@@ -104,7 +110,7 @@ export function problemsOf(price, w, productId) {
   return p
 }
 
-export async function run(stripe, mode, log = console.log) {
+export async function run(stripe, mode, log = say) {
   const wanted = wantedPrices()
   let bad = 0
   const ok = (good, text) => {
@@ -287,19 +293,21 @@ if (process.argv[1]?.endsWith('stripe-setup.mjs')) {
     // The account id is part of every key: stop on a key of another account.
     if (!key.includes(ACCOUNT)) throw new Error(`This key is for another Stripe account (Minutama is …${ACCOUNT}). Nothing was changed.`)
     if (!key.includes('_live_')) throw new Error('Minutama uses live mode: enter the live key. Nothing was changed.')
-    console.log(`Stripe account …${ACCOUNT}, LIVE · ${mode}\n`)
+    say(`Stripe account …${ACCOUNT}, LIVE · ${mode}\n`)
     const stripe = client(key)
     if (mode === 'setup') {
       const { ready } = await run(stripe, 'check')
       const yes = await ask(ready ? '\nPrices exist. Update the customer portal if needed? (yes/no) ' : '\nCreate the 7 new prices and update the customer portal? (yes/no) ')
-      if (!/^y(es)?$/i.test(yes)) console.log('Nothing was changed.')
+      if (!/^y(es)?$/i.test(yes)) say('Nothing was changed.')
       else {
         console.log('')
         await run(stripe, 'apply')
       }
     } else await run(stripe, mode)
+    say('Finished.')
   } catch (err) {
-    console.error('Stopped:', err.message)
+    // Stripe masks the key in its messages; mask it here too, to be sure.
+    say('Stopped: ' + err.message.replace(/(sk|rk)_\w+/g, '$1_…'))
     process.exitCode = 1
   }
 }
