@@ -1,5 +1,6 @@
 import Stripe from 'https://esm.sh/stripe@14?target=deno'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno'
+import { isMissing, newStripe, oldStripe } from '../_shared/stripe.ts'
 
 // =============================================================================
 // Stripe webhook — the ONLY place that grants or removes a paid plan.
@@ -13,13 +14,18 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno
 //   customer.subscription.deleted   → plan = trial
 //   invoice.payment_failed          → record status (Stripe retries; access
 //                                     is removed when the sub is canceled)
-// Required secrets: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
+// Both Stripe accounts send events here (_shared/stripe.ts); the signing secret
+// that fits tells which account an event came from.
+// Required secrets: those of _shared/stripe.ts,
 //                   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 // Stripe events to enable: the four above.
 // =============================================================================
 
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2024-04-10' })
-const webhookSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET')!
+const ACCOUNTS = [
+  { name: 'new', stripe: newStripe(), secret: Deno.env.get('STRIPE_NEW_WEBHOOK_SECRET') },
+  { name: 'old', stripe: oldStripe(), secret: Deno.env.get('STRIPE_WEBHOOK_SECRET') }
+].flatMap((a) => (a.stripe && a.secret ? [{ name: a.name, stripe: a.stripe, secret: a.secret }] : []))
+type Account = (typeof ACCOUNTS)[number]
 const NO_VAT_FOOTER = 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. / No VAT charged (small business, § 19 UStG).'
 
 const supabase = createClient(
@@ -93,7 +99,27 @@ async function alreadyHandled(eventKey: string): Promise<boolean> {
   throw new Error(`stripe_events insert failed: ${error.message}`)
 }
 
-async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
+// End a subscription replaced by a new checkout. It may be in the other account;
+// its unused time can't move between accounts, so the owner has to refund it.
+async function cancelPrevious(current: Account, id: string) {
+  for (const a of [current, ...ACCOUNTS.filter((x) => x !== current)]) {
+    try {
+      await a.stripe.subscriptions.cancel(id, { prorate: true })
+      console.log(`[stripe-webhook] canceled previous subscription ${id} (${a.name} account)`)
+      if (a !== current) console.error(`[stripe-webhook] REFUND BY HAND: unused time of ${id} in the ${a.name} account`)
+      return
+    } catch (err) {
+      if (!isMissing(err)) {
+        console.warn(`[stripe-webhook] could not cancel ${id}:`, (err as Error).message)
+        return
+      }
+    }
+  }
+  console.warn(`[stripe-webhook] previous subscription ${id} not found`)
+}
+
+async function handleCheckoutCompleted(account: Account, session: Stripe.Checkout.Session) {
+  const { stripe } = account
   const userId = session.client_reference_id
   if (!userId || !(await isOurUser(userId))) {
     console.log(`[stripe-webhook] ignoring checkout ${session.id}: not a Minutama user`)
@@ -120,7 +146,11 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       await supabase.from('stripe_events').delete().eq('id', `topup:${session.id}`)
       throw new Error(`add_bonus_hours failed: ${error.message}`)
     }
-    if (customerId) await updateBy('id', userId, { stripe_customer_id: customerId })
+    // A running subscription is found by its customer, which may be in the old
+    // account: a pack bought here must not replace it.
+    const { data: prof } = await supabase.from('profiles').select('plan, stripe_subscription_id').eq('id', userId).maybeSingle()
+    const subscribed = prof?.stripe_subscription_id && prof.plan !== 'trial'
+    if (customerId && !subscribed) await updateBy('id', userId, { stripe_customer_id: customerId })
     console.log(`[stripe-webhook] top-up for ${userId}: +${hours} h`)
     return
   }
@@ -138,14 +168,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     // subscription so the user is never billed twice.
     const { data: prev } = await supabase.from('profiles').select('stripe_subscription_id').eq('id', userId).maybeSingle()
     const oldId = prev?.stripe_subscription_id as string | null | undefined
-    if (oldId && oldId !== sub.id) {
-      try {
-        await stripe.subscriptions.cancel(oldId, { prorate: true })
-        console.log(`[stripe-webhook] canceled previous subscription ${oldId}`)
-      } catch (err) {
-        console.warn(`[stripe-webhook] could not cancel ${oldId}:`, (err as Error).message)
-      }
-    }
+    if (oldId && oldId !== sub.id) await cancelPrevious(account, oldId)
   }
   await updateBy('id', userId, fields)
   // Small business (§ 19 UStG): every renewal invoice must say no VAT is charged.
@@ -196,20 +219,29 @@ Deno.serve(async (req) => {
   if (!sig) return new Response('Missing signature', { status: 400 })
 
   const body = await req.text()
-  let event: Stripe.Event
-  try {
-    event = await stripe.webhooks.constructEventAsync(body, sig, webhookSecret)
-  } catch (err) {
-    console.error('[stripe-webhook] signature verification failed:', err)
+  let event: Stripe.Event | undefined
+  let account: Account | undefined
+  let failure: unknown
+  for (const a of ACCOUNTS) {
+    try {
+      event = await a.stripe.webhooks.constructEventAsync(body, sig, a.secret)
+      account = a
+      break
+    } catch (err) {
+      failure = err
+    }
+  }
+  if (!event || !account) {
+    console.error('[stripe-webhook] signature verification failed:', failure)
     return new Response('Invalid signature', { status: 400 })
   }
 
-  console.log('[stripe-webhook] event:', event.type, event.id)
+  console.log('[stripe-webhook] event:', account.name, event.type, event.id)
 
   try {
     switch (event.type) {
       case 'checkout.session.completed':
-        await handleCheckoutCompleted(event.data.object as Stripe.Checkout.Session)
+        await handleCheckoutCompleted(account, event.data.object as Stripe.Checkout.Session)
         break
       case 'customer.subscription.updated':
         await handleSubscriptionChange(event.data.object as Stripe.Subscription, false)

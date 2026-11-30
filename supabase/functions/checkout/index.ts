@@ -1,6 +1,6 @@
-import Stripe from 'https://esm.sh/stripe@14?target=deno'
-import { ApiError, adminClient, authenticate, json, requireEnv, serve } from '../_shared/http.ts'
+import { ApiError, adminClient, authenticate, json, serve } from '../_shared/http.ts'
 import { PRICES, priceKind } from '../_shared/prices.ts'
+import { customerIn, newStripe } from '../_shared/stripe.ts'
 
 // =============================================================================
 // POST /checkout   { kind: PriceKind, quote?: true }
@@ -36,10 +36,12 @@ serve(async (req) => {
   const db = adminClient()
   const { data: profile } = await db.from('profiles').select('stripe_customer_id').eq('id', auth.userId).maybeSingle()
   const { data: user } = await db.auth.admin.getUserById(auth.userId)
-  const customer = (profile?.stripe_customer_id as string | null) ?? undefined
 
-  const stripe = new Stripe(requireEnv('STRIPE_SECRET_KEY'), { apiVersion: '2024-04-10' })
+  const stripe = newStripe()
+  if (!stripe) throw new ApiError(503, 'price_unavailable', 'Payments are not available right now. Please try again later.')
   try {
+    // Customers of the old Stripe account don't exist here: they get a new one.
+    const customer = await customerIn(stripe, profile?.stripe_customer_id as string | null)
     const found = await stripe.prices.list({ lookup_keys: [def.lookupKey], active: true, limit: 1 })
     const price = found.data[0]
     if (
