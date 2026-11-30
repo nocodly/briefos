@@ -5,7 +5,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2?target=deno
 // Stripe webhook — the ONLY place that grants or removes a paid plan.
 // Handles the full subscription lifecycle:
 //   checkout.session.completed      → subscription: link customer, plan = pro|max
-//                                     one-time top-up: +10 recording hours
+//                                     one-time top-up: + the pack's recording hours
+//                                     (price metadata.minutama_hours, 10 if missing)
 //   (prices carry metadata.minutama_plan = 'pro' | 'max' | 'topup';
 //    a price without it — the legacy $12 Pro — counts as 'pro')
 //   customer.subscription.updated   → sync plan from subscription status
@@ -41,7 +42,11 @@ function planFor(sub: Stripe.Subscription): PaidPlan | 'trial' {
   return PAID_STATUSES.has(sub.status) ? planOfSubscription(sub) : 'trial'
 }
 
-const TOPUP_HOURS = 10
+/** Hours in a top-up pack; packs sold before 30 Nov 2026 have no metadata (10 h). */
+function packHours(price: Stripe.Price | null): number {
+  const h = Number(price?.metadata?.minutama_hours ?? 10)
+  return Number.isInteger(h) && h > 0 && h <= 100 ? h : 10
+}
 
 // Since API 2025-03-31 ("basil") current_period_end lives on subscription
 // items, not on the subscription. Event payloads use the endpoint's API version
@@ -101,18 +106,22 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   if (session.mode === 'payment') {
     if (session.payment_status !== 'paid') return
     const items = await stripe.checkout.sessions.listLineItems(session.id, { expand: ['data.price'] })
-    const packs = items.data
+    const hours = items.data
       .filter((li) => (li.price as Stripe.Price | null)?.metadata?.minutama_plan === 'topup')
-      .reduce((n, li) => n + (li.quantity ?? 1), 0)
-    if (packs === 0) {
+      .reduce((n, li) => n + (li.quantity ?? 1) * packHours(li.price as Stripe.Price | null), 0)
+    if (hours === 0) {
       console.log(`[stripe-webhook] checkout ${session.id}: no Minutama top-up items`)
       return
     }
     if (await alreadyHandled(`topup:${session.id}`)) return
-    const { error } = await supabase.rpc('add_bonus_hours', { p_user: userId, p_hours: packs * TOPUP_HOURS })
-    if (error) throw new Error(`add_bonus_hours failed: ${error.message}`)
+    const { error } = await supabase.rpc('add_bonus_hours', { p_user: userId, p_hours: hours })
+    if (error) {
+      // Forget the event so Stripe's retry credits the hours.
+      await supabase.from('stripe_events').delete().eq('id', `topup:${session.id}`)
+      throw new Error(`add_bonus_hours failed: ${error.message}`)
+    }
     if (customerId) await updateBy('id', userId, { stripe_customer_id: customerId })
-    console.log(`[stripe-webhook] top-up for ${userId}: +${packs * TOPUP_HOURS} h`)
+    console.log(`[stripe-webhook] top-up for ${userId}: +${hours} h`)
     return
   }
 

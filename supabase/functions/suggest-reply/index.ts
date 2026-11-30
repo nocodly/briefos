@@ -1,4 +1,5 @@
 import { ApiError, adminClient, authenticate, json, requireEnv, serve } from '../_shared/http.ts'
+import { LIMITS } from '../_shared/plans.ts'
 
 // =============================================================================
 // POST /suggest-reply   (application/json)
@@ -23,7 +24,6 @@ import { ApiError, adminClient, authenticate, json, requireEnv, serve } from '..
 const MODEL = Deno.env.get('HINTS_MODEL') ?? 'gpt-4o-mini'
 const MAX_LINES = 30
 const MAX_CHARS = 6_000
-const CAP = { free: 20, pro: 200, max: 400 } as const
 const MIN_CONFIDENCE = 0.55
 
 interface Line {
@@ -103,7 +103,7 @@ serve(async (req) => {
   const { data: allowed, error } = await db.rpc('try_use_hint', {
     p_user: auth.userId,
     p_meeting: meetingId,
-    p_cap: CAP[auth.limits.tier]
+    p_cap: auth.limits.cardsPerCall
   })
   if (error) throw new Error(`try_use_hint failed: ${error.message}`)
   if (!allowed) {
@@ -111,7 +111,7 @@ serve(async (req) => {
       402,
       'hint_quota',
       auth.limits.tier === 'free'
-        ? `You used the ${CAP.free} free question cards for this call. Pro gives you up to ${CAP.pro} per call.`
+        ? `You used the ${LIMITS.free.cardsPerCall} free question cards for this call. Pro gives you up to ${LIMITS.pro.cardsPerCall} per call.`
         : 'Question card limit for this call reached.'
     )
   }

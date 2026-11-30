@@ -1,5 +1,5 @@
 // Single place for facts shown on the website. Keep prices and limits in sync
-// with supabase/functions/_shared/plans.ts.
+// with supabase/functions/_shared/plans.ts and lib/prices.ts.
 
 export const SITE = {
   name: 'Minutama',
@@ -17,29 +17,9 @@ export const SITE = {
 } as const
 
 export const PLANS = {
-  free: {
-    name: 'Free',
-    price: '$0',
-    meetingsPerMonth: 10,
-    maxMeetingMinutes: 60,
-    historyDays: 30
-  },
-  pro: {
-    name: 'Pro',
-    price: '$19',
-    monthlyHours: 25,
-    maxMeetingMinutes: 240
-  },
-  max: {
-    name: 'Pro Max',
-    price: '$39',
-    monthlyHours: 100,
-    maxMeetingMinutes: 300
-  },
-  topup: {
-    hours: 10,
-    price: '$6'
-  }
+  free: { monthlyHours: 3, maxMeetingMinutes: 60 },
+  pro: { monthlyHours: 15, maxMeetingMinutes: 180, month: '$9', year: '$90' },
+  max: { monthlyHours: 60, maxMeetingMinutes: 300, month: '$29', year: '$290' }
 } as const
 
 // Legal entity for Impressum / Privacy / Terms.

@@ -4,6 +4,33 @@
 
 export type Locale = 'en' | 'es' | 'pt'
 
+interface PlanCopy {
+  name: string
+  tagline: string
+  cta: string
+  features: string[]
+}
+
+export interface PricingCopy {
+  title: string
+  sub: string
+  monthly: string
+  yearly: string
+  yearBadge: string
+  perMonth: string
+  perYear: string
+  /** {month} and {save} are filled in by usePlans. */
+  yearNote: string
+  forever: string
+  popular: string
+  free: PlanCopy
+  pro: PlanCopy
+  max: PlanCopy
+  extraTitle: string
+  hours: string
+  footnote: string
+}
+
 export interface Copy {
   meta: { title: string; description: string }
   hero: { eyebrow: string; title: string; sub: string; cta: string; mac: string; note: string }
@@ -27,19 +54,7 @@ export interface Copy {
   after: { eyebrow: string; title: string; sub: string; tabs: [string, string, string]; note: string }
   compare: { title: string; without: string; with: string; rows: [string, string, string][] }
   trust: { title: string; text: string }[]
-  pricing: {
-    title: string
-    sub: string
-    pricesFor: string
-    perMonth: string
-    forever: string
-    popular: string
-    free: { name: string; tagline: string; cta: string; features: string[] }
-    pro: { name: string; tagline: string; cta: string; features: string[] }
-    max: { name: string; tagline: string; cta: string; features: string[] }
-    /** {hours} and {price} are filled in by the pricing component. */
-    topup: string
-  }
+  pricing: PricingCopy
   faq: { title: string; items: { q: string; a: string }[] }
   final: { title: string; sub: string; cta: string; macTitle: string; macText: string }
 }
@@ -56,7 +71,7 @@ const en: Copy = {
     sub: 'Minutama listens to your client calls and shows every question on your screen, in your language. After the call you get the brief, the estimate and the follow-up email.',
     cta: 'Download for Windows, free',
     mac: 'Mac waitlist',
-    note: '10 calls a month free · no card · no bot joins the call'
+    note: '3 hours of calls a month free · no card · no bot joins the call'
   },
   demo: { asked: 'Client asked', yourLanguage: 'Your language:' },
   problems: {
@@ -126,31 +141,37 @@ const en: Copy = {
     { title: 'Honest about your data', text: 'Audio is transcribed and not stored by us. Notes stay on your computer.' }
   ],
   pricing: {
-    title: 'Fair prices for where you live',
-    sub: 'Prices adjust to your country automatically. Same features everywhere.',
-    pricesFor: 'Prices for',
+    title: 'Close more deals. Spend less.',
+    sub: 'Start for free. Upgrade when you need more.',
+    monthly: 'Monthly',
+    yearly: 'Yearly',
+    yearBadge: '2 months free',
     perMonth: '/ month',
+    perYear: '/ year',
+    yearNote: '{month} a month · save {save}',
     forever: 'forever',
     popular: 'Most popular',
     free: {
       name: 'Free',
-      tagline: 'Try it on real client calls.',
+      tagline: 'Try AI on real client calls.',
       cta: 'Download free',
-      features: ['10 calls a month, up to 60 min each', '20 question cards per call, translated', 'Project brief after every call', 'Works with Zoom, Meet, Teams and more']
+      features: ['3 hours of calls per month', 'Up to 60 min per call', 'Real-time translation', 'Live transcription', '20 AI question cards per call', 'Basic meeting summary', 'Zoom, Meet, Teams & more']
     },
     pro: {
       name: 'Pro',
-      tagline: 'For freelancers with calls every week.',
-      cta: 'Start free, upgrade in the app',
-      features: ['25 hours of calls a month', 'Up to 200 question cards per call', 'Estimate draft and follow-up email', 'Ask AI on any line of the call', 'Share as PDF, Notion, Slack']
+      tagline: 'Win more clients with AI.',
+      cta: 'Get started',
+      features: ['15 hours of calls per month', 'Up to 3 hours per call', 'Everything in Free', '200 AI question cards per call', 'Ask AI during calls', 'Detailed project brief', 'AI project estimate', 'Follow-up email', 'PDF export']
     },
     max: {
       name: 'Pro Max',
-      tagline: 'For agencies and people who live in calls.',
-      cta: 'Start free, upgrade in the app',
-      features: ['100 hours of calls a month', 'Calls up to 5 h each', 'Up to 400 question cards per call', 'Everything in Pro']
+      tagline: 'For professionals who live in calls.',
+      cta: 'Get started',
+      features: ['60 hours of calls per month', 'Up to 5 hours per call', 'Everything in Pro', '400 AI question cards per call', 'Notion integration', 'Slack integration']
     },
-    topup: 'Need more in a busy month? Add {hours} hours for {price}. A call in progress is never cut off. No VAT is charged (§ 19 UStG).'
+    extraTitle: 'Extra hours:',
+    hours: 'hours',
+    footnote: 'All plans include real-time translation and AI assistance. Hours are per calendar month, on yearly plans too. Extra hours are for Pro and Pro Max and last until the end of the month. A call in progress is not cut off when your monthly hours run out. No VAT is charged (§ 19 UStG).'
   },
   faq: {
     title: 'Questions',
@@ -158,7 +179,7 @@ const en: Copy = {
       { q: 'Does Minutama answer for me?', a: 'No. It shows the question and helps you understand it; you answer in your own words. It helps you understand your client and remember what was agreed.' },
       { q: 'Does a bot join the call?', a: 'No. Minutama runs on your Windows computer and hears your microphone and your computer’s sound. The client sees nothing join.' },
       { q: 'Do I need to tell the client?', a: 'Yes, always. Minutama gives you a one-click message for the call chat, like “I use a note-taking tool so I don’t miss anything, is that OK?”. In many countries recording without consent is against the law.' },
-      { q: 'Why is the price lower in my country?', a: 'We adjust prices to local purchasing power so freelancers everywhere can afford it. Features and hours are the same in every country.' },
+      { q: 'What happens when my hours run out?', a: 'A call in progress is not cut off when your monthly hours run out. To start new calls, upgrade or, on Pro and Pro Max, add 5, 10 or 25 hours. Extra hours last until the end of the month.' },
       { q: 'Where does the audio go?', a: 'Short pieces of audio are sent over an encrypted connection to our transcription provider and are not stored by Minutama. Your notes, briefs and transcripts are saved on your computer.' },
       { q: 'Which apps and languages?', a: 'Any call on your computer: Zoom, Google Meet, Teams, Slack, Upwork calls in the browser, WhatsApp and more. Cards can be shown in Spanish, Portuguese, Hindi, Bengali, Urdu, Filipino, Indonesian, Vietnamese, Turkish, Arabic, Polish, Ukrainian and more.' }
     ]
@@ -184,7 +205,7 @@ const es: Copy = {
     sub: 'Minutama escucha tus llamadas con clientes y muestra cada pregunta en tu pantalla, en tu idioma. Al terminar recibes el brief, el presupuesto y el email de seguimiento.',
     cta: 'Descargar para Windows, gratis',
     mac: 'Lista de espera para Mac',
-    note: '10 llamadas al mes gratis · sin tarjeta · ningún bot entra a la llamada'
+    note: '3 horas de llamadas al mes gratis · sin tarjeta · ningún bot entra a la llamada'
   },
   demo: { asked: 'El cliente preguntó', yourLanguage: 'Tu idioma:' },
   problems: {
@@ -254,31 +275,37 @@ const es: Copy = {
     { title: 'Honestos con tus datos', text: 'El audio se transcribe y no lo guardamos. Las notas quedan en tu computadora.' }
   ],
   pricing: {
-    title: 'Precios justos para donde vives',
-    sub: 'Los precios se ajustan a tu país automáticamente. Las mismas funciones en todas partes.',
-    pricesFor: 'Precios para',
+    title: 'Cierra más proyectos. Gasta menos.',
+    sub: 'Empieza gratis. Mejora cuando necesites más.',
+    monthly: 'Mensual',
+    yearly: 'Anual',
+    yearBadge: '2 meses gratis',
     perMonth: '/ mes',
+    perYear: '/ año',
+    yearNote: '{month} al mes · ahorras {save}',
     forever: 'para siempre',
     popular: 'El más elegido',
     free: {
       name: 'Gratis',
-      tagline: 'Pruébalo en llamadas reales.',
+      tagline: 'Prueba la IA en llamadas reales.',
       cta: 'Descargar gratis',
-      features: ['10 llamadas al mes, hasta 60 min', '20 tarjetas de preguntas por llamada', 'Brief del proyecto tras cada llamada', 'Funciona con Zoom, Meet, Teams y más']
+      features: ['3 horas de llamadas al mes', 'Hasta 60 min por llamada', 'Traducción en tiempo real', 'Transcripción en vivo', '20 tarjetas de preguntas IA por llamada', 'Resumen básico de la reunión', 'Zoom, Meet, Teams y más']
     },
     pro: {
       name: 'Pro',
-      tagline: 'Para freelancers con llamadas cada semana.',
-      cta: 'Empieza gratis, mejora en la app',
-      features: ['25 horas de llamadas al mes', 'Hasta 200 tarjetas por llamada', 'Presupuesto y email de seguimiento', 'Ask AI en cualquier frase de la llamada', 'Comparte en PDF, Notion, Slack']
+      tagline: 'Gana más clientes con IA.',
+      cta: 'Empezar',
+      features: ['15 horas de llamadas al mes', 'Hasta 3 horas por llamada', 'Todo lo de Gratis', '200 tarjetas de preguntas IA por llamada', 'Ask AI durante las llamadas', 'Brief detallado del proyecto', 'Presupuesto del proyecto con IA', 'Email de seguimiento', 'Exportar a PDF']
     },
     max: {
       name: 'Pro Max',
-      tagline: 'Para agencias y quien vive en llamadas.',
-      cta: 'Empieza gratis, mejora en la app',
-      features: ['100 horas de llamadas al mes', 'Llamadas de hasta 5 h', 'Hasta 400 tarjetas por llamada', 'Todo lo de Pro']
+      tagline: 'Para profesionales que viven en llamadas.',
+      cta: 'Empezar',
+      features: ['60 horas de llamadas al mes', 'Hasta 5 horas por llamada', 'Todo lo de Pro', '400 tarjetas de preguntas IA por llamada', 'Integración con Notion', 'Integración con Slack']
     },
-    topup: '¿Un mes con mucho trabajo? Añade {hours} horas por {price}. Una llamada en curso nunca se corta. Sin IVA (§ 19 UStG).'
+    extraTitle: 'Horas extra:',
+    hours: 'horas',
+    footnote: 'Todos los planes incluyen traducción en tiempo real y ayuda de IA. Las horas son por mes natural, también en los planes anuales. Las horas extra son para Pro y Pro Max y valen hasta fin de mes. Una llamada en curso no se corta al agotarse tus horas del mes. Sin IVA (§ 19 UStG).'
   },
   faq: {
     title: 'Preguntas',
@@ -286,7 +313,7 @@ const es: Copy = {
       { q: '¿Minutama responde por mí?', a: 'No. Te muestra la pregunta y te ayuda a entenderla; tú respondes con tus palabras. Te ayuda a entender al cliente y a recordar lo acordado.' },
       { q: '¿Entra un bot a la llamada?', a: 'No. Minutama funciona en tu computadora con Windows y escucha tu micrófono y el sonido del equipo. El cliente no ve nada.' },
       { q: '¿Tengo que avisar al cliente?', a: 'Sí, siempre. Minutama te da un mensaje listo para el chat, como “Uso una herramienta de notas para no perder detalles, ¿te parece bien?”. En muchos países grabar sin consentimiento es ilegal.' },
-      { q: '¿Por qué el precio es más bajo en mi país?', a: 'Ajustamos los precios al poder adquisitivo local para que freelancers de todo el mundo puedan pagarlo. Las funciones y las horas son las mismas en todos los países.' },
+      { q: '¿Qué pasa cuando se acaban mis horas?', a: 'Una llamada en curso no se corta al agotarse tus horas del mes. Para empezar nuevas, mejora tu plan o, en Pro y Pro Max, añade 5, 10 o 25 horas. Las horas extra valen hasta fin de mes.' },
       { q: '¿A dónde va el audio?', a: 'Pequeños fragmentos de audio se envían cifrados a nuestro proveedor de transcripción y Minutama no los guarda. Tus notas, briefs y transcripciones se guardan en tu computadora.' },
       { q: '¿Qué apps e idiomas?', a: 'Cualquier llamada en tu computadora: Zoom, Google Meet, Teams, Slack, llamadas de Upwork en el navegador, WhatsApp y más. Las tarjetas pueden mostrarse en español, portugués y muchos idiomas más.' }
     ]
@@ -312,7 +339,7 @@ const pt: Copy = {
     sub: 'O Minutama ouve suas chamadas com clientes e mostra cada pergunta na sua tela, no seu idioma. Depois da chamada você recebe o briefing, o orçamento e o e-mail de follow-up.',
     cta: 'Baixar para Windows, grátis',
     mac: 'Lista de espera para Mac',
-    note: '10 chamadas por mês grátis · sem cartão · nenhum bot entra na chamada'
+    note: '3 horas de chamadas por mês grátis · sem cartão · nenhum bot entra na chamada'
   },
   demo: { asked: 'O cliente perguntou', yourLanguage: 'Seu idioma:' },
   problems: {
@@ -382,31 +409,37 @@ const pt: Copy = {
     { title: 'Transparente com seus dados', text: 'O áudio é transcrito e não fica guardado conosco. As notas ficam no seu computador.' }
   ],
   pricing: {
-    title: 'Preços justos para onde você mora',
-    sub: 'Os preços se ajustam ao seu país automaticamente. Os mesmos recursos em todo lugar.',
-    pricesFor: 'Preços para',
+    title: 'Feche mais projetos. Gaste menos.',
+    sub: 'Comece grátis. Faça upgrade quando precisar de mais.',
+    monthly: 'Mensal',
+    yearly: 'Anual',
+    yearBadge: '2 meses grátis',
     perMonth: '/ mês',
+    perYear: '/ ano',
+    yearNote: '{month} por mês · economize {save}',
     forever: 'para sempre',
     popular: 'Mais escolhido',
     free: {
       name: 'Grátis',
-      tagline: 'Teste em chamadas reais.',
+      tagline: 'Teste a IA em chamadas reais.',
       cta: 'Baixar grátis',
-      features: ['10 chamadas por mês, até 60 min', '20 cartões de perguntas por chamada', 'Briefing do projeto após cada chamada', 'Funciona com Zoom, Meet, Teams e mais']
+      features: ['3 horas de chamadas por mês', 'Até 60 min por chamada', 'Tradução em tempo real', 'Transcrição ao vivo', '20 cartões de perguntas IA por chamada', 'Resumo básico da reunião', 'Zoom, Meet, Teams e mais']
     },
     pro: {
       name: 'Pro',
-      tagline: 'Para freelancers com chamadas toda semana.',
-      cta: 'Comece grátis, faça upgrade no app',
-      features: ['25 horas de chamadas por mês', 'Até 200 cartões por chamada', 'Orçamento e e-mail de follow-up', 'Ask AI em qualquer frase da chamada', 'Compartilhe em PDF, Notion, Slack']
+      tagline: 'Conquiste mais clientes com IA.',
+      cta: 'Começar',
+      features: ['15 horas de chamadas por mês', 'Até 3 horas por chamada', 'Tudo do Grátis', '200 cartões de perguntas IA por chamada', 'Ask AI durante as chamadas', 'Briefing detalhado do projeto', 'Orçamento do projeto com IA', 'E-mail de follow-up', 'Exportar em PDF']
     },
     max: {
       name: 'Pro Max',
-      tagline: 'Para agências e quem vive em chamadas.',
-      cta: 'Comece grátis, faça upgrade no app',
-      features: ['100 horas de chamadas por mês', 'Chamadas de até 5 h', 'Até 400 cartões por chamada', 'Tudo do Pro']
+      tagline: 'Para profissionais que vivem em chamadas.',
+      cta: 'Começar',
+      features: ['60 horas de chamadas por mês', 'Até 5 horas por chamada', 'Tudo do Pro', '400 cartões de perguntas IA por chamada', 'Integração com Notion', 'Integração com Slack']
     },
-    topup: 'Mês corrido? Adicione {hours} horas por {price}. Uma chamada em andamento nunca é cortada. Sem IVA (§ 19 UStG).'
+    extraTitle: 'Horas extras:',
+    hours: 'horas',
+    footnote: 'Todos os planos incluem tradução em tempo real e ajuda de IA. As horas são por mês-calendário, também nos planos anuais. As horas extras são para Pro e Pro Max e valem até o fim do mês. Uma chamada em andamento não é cortada quando as horas do mês acabam. Sem IVA (§ 19 UStG).'
   },
   faq: {
     title: 'Perguntas',
@@ -414,7 +447,7 @@ const pt: Copy = {
       { q: 'O Minutama responde por mim?', a: 'Não. Ele mostra a pergunta e ajuda você a entendê-la; você responde com suas palavras. Ele ajuda a entender o cliente e lembrar o que foi combinado.' },
       { q: 'Um bot entra na chamada?', a: 'Não. O Minutama roda no seu computador com Windows e ouve seu microfone e o som do computador. O cliente não vê nada entrar.' },
       { q: 'Preciso avisar o cliente?', a: 'Sim, sempre. O Minutama dá uma mensagem pronta para o chat, como “Uso uma ferramenta de anotações para não perder nada, tudo bem?”. Em muitos países gravar sem consentimento é ilegal.' },
-      { q: 'Por que o preço é menor no meu país?', a: 'Ajustamos os preços ao poder de compra local para que freelancers de todo lugar possam pagar. Recursos e horas são os mesmos em todos os países.' },
+      { q: 'O que acontece quando minhas horas acabam?', a: 'Uma chamada em andamento não é cortada quando as horas do mês acabam. Para iniciar novas, faça upgrade ou, no Pro e no Pro Max, adicione 5, 10 ou 25 horas. As horas extras valem até o fim do mês.' },
       { q: 'Para onde vai o áudio?', a: 'Pequenos trechos de áudio são enviados criptografados ao nosso provedor de transcrição e não ficam guardados pelo Minutama. Suas notas, briefings e transcrições ficam no seu computador.' },
       { q: 'Quais apps e idiomas?', a: 'Qualquer chamada no seu computador: Zoom, Google Meet, Teams, Slack, chamadas do Upwork no navegador, WhatsApp e mais. Os cartões podem aparecer em português, espanhol e muitos outros idiomas.' }
     ]

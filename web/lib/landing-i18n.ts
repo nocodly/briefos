@@ -56,7 +56,7 @@ export const L = {
       title2: 'in your language.',
       sub: 'Live translation, tech-term hints and Ask AI during the call. Notes, tasks and the follow-up email after it.',
       cta: 'Download for Windows, free',
-      langs: 'Live translation into 18 languages · 10 calls a month free'
+      langs: 'Live translation into 18 languages · 3 hours a month free'
     },
     video: { call: 'Video call · Anna Weber', live: 'LIVE', you: 'You', client: 'Client', lang: 'your language', ask: 'Ask AI' },
     works: '+ Microsoft Teams, Slack and any app with sound',
@@ -166,7 +166,7 @@ export const L = {
       title2: 'en tu idioma.',
       sub: 'Traducción en vivo, explicación de términos técnicos y Ask AI durante la llamada. Notas, tareas y el email de seguimiento después.',
       cta: 'Descargar para Windows, gratis',
-      langs: 'Traducción en vivo a 18 idiomas · 10 llamadas al mes gratis'
+      langs: 'Traducción en vivo a 18 idiomas · 3 horas al mes gratis'
     },
     video: { call: 'Videollamada · Anna Weber', live: 'EN VIVO', you: 'Tú', client: 'Cliente', lang: 'tu idioma', ask: 'Ask AI' },
     works: '+ Microsoft Teams, Slack y cualquier app con sonido',

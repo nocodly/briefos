@@ -18,8 +18,12 @@ export interface PlanLimits {
   historyDays: number | null
   /** Note templates available. */
   templates: readonly string[]
-  /** Cross-meeting AI chat, period reports, follow-up emails, exports. */
+  /** Ask AI, detailed brief, estimate, follow-up email, PDF, period reports. */
   proFeatures: boolean
+  /** Notion and Slack (Pro Max). */
+  integrations: boolean
+  /** AI question cards per call. */
+  cardsPerCall: number
 }
 
 export const FREE_TEMPLATES = ['client-call', 'general', 'one-on-one', 'standup'] as const
@@ -28,30 +32,36 @@ export const ALL_TEMPLATES = [...FREE_TEMPLATES, 'sales-call', 'interview', 'cus
 export const LIMITS: Record<Tier, PlanLimits> = {
   free: {
     tier: 'free',
-    meetingsPerMonth: 10,
+    meetingsPerMonth: null,
     maxMeetingMinutes: 60,
-    monthlyMinutes: null,
+    monthlyMinutes: 3 * 60,
     historyDays: 30,
     templates: FREE_TEMPLATES,
-    proFeatures: false
+    proFeatures: false,
+    integrations: false,
+    cardsPerCall: 20
   },
   pro: {
     tier: 'pro',
     meetingsPerMonth: null,
-    maxMeetingMinutes: 240,
-    monthlyMinutes: 25 * 60,
+    maxMeetingMinutes: 180,
+    monthlyMinutes: 15 * 60,
     historyDays: null,
     templates: ALL_TEMPLATES,
-    proFeatures: true
+    proFeatures: true,
+    integrations: false,
+    cardsPerCall: 200
   },
   max: {
     tier: 'max',
     meetingsPerMonth: null,
     maxMeetingMinutes: 300,
-    monthlyMinutes: 100 * 60,
+    monthlyMinutes: 60 * 60,
     historyDays: null,
     templates: ALL_TEMPLATES,
-    proFeatures: true
+    proFeatures: true,
+    integrations: true,
+    cardsPerCall: 400
   }
 }
 
@@ -59,9 +69,6 @@ export function tierFor(plan: string | null | undefined): Tier {
   if (plan === 'max' || plan === 'enterprise') return 'max'
   return plan === 'pro' ? 'pro' : 'free'
 }
-
-/** Hours sold in one top-up pack. */
-export const TOPUP_HOURS = 10
 
 export function limitsFor(plan: string | null | undefined): PlanLimits {
   return LIMITS[tierFor(plan)]

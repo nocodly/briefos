@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { invoke } from '../lib/ipc'
 
 // Share a meeting: branded PDF (opens its folder so you can send it anywhere),
-// email draft, copy, Notion, Slack. PDF / Notion / Slack are part of Pro — the
+// email draft, copy, Notion, Slack. PDF is Pro, Notion / Slack are Pro Max — the
 // main process enforces it and the error explains it.
 
 type Item = { id: string; icon: string; label: string; hint?: string; run: () => Promise<string | null> }

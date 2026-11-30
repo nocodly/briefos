@@ -7,21 +7,16 @@ import { supabase } from './supabaseClient'
 // Keep in sync with supabase/functions/_shared/plans.ts.
 // =============================================================================
 
-export const FREE_MEETINGS_PER_MONTH = 10
-export const INCLUDED_HOURS = { pro: 25, max: 100 } as const
-export const TOPUP_HOURS = 10
+export const INCLUDED_HOURS = { free: 3, pro: 15, max: 60 } as const
 
 export type Tier = 'free' | 'pro' | 'max'
 
 export interface UsageInfo {
   tier: Tier
-  meetingsUsed: number
-  /** null = no meeting-count limit (Pro / Max). */
-  meetingsLimit: number | null
-  /** Hours of calls recorded this month (Pro / Max). */
+  /** Hours of calls recorded this month. */
   hoursUsed: number
-  /** Included + topped-up hours this month (null on Free). */
-  hoursLimit: number | null
+  /** Included + topped-up hours this month. */
+  hoursLimit: number
   /** Extra hours bought this month. */
   bonusHours: number
 }
@@ -46,7 +41,7 @@ export async function getUsage(): Promise<UsageInfo | null> {
     supabase.from('profiles').select('plan').eq('id', user.id).maybeSingle(),
     supabase
       .from('usage')
-      .select('meetings, seconds, bonus_seconds')
+      .select('seconds, bonus_seconds')
       .eq('user_id', user.id)
       .eq('period', monthStart())
       .maybeSingle()
@@ -58,10 +53,8 @@ export async function getUsage(): Promise<UsageInfo | null> {
   const bonusHours = ((usage?.bonus_seconds as number | undefined) ?? 0) / 7200
   return {
     tier,
-    meetingsUsed: (usage?.meetings as number | undefined) ?? 0,
-    meetingsLimit: tier === 'free' ? FREE_MEETINGS_PER_MONTH : null,
     hoursUsed,
-    hoursLimit: tier === 'free' ? null : INCLUDED_HOURS[tier] + bonusHours,
+    hoursLimit: INCLUDED_HOURS[tier] + bonusHours,
     bonusHours
   }
 }

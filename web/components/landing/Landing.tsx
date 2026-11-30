@@ -356,16 +356,7 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
         {/* ── Pricing ── */}
         <section id="pricing" className="container-x scroll-mt-20 py-20">
           <SectionHead title={c.pricing.title} sub={c.pricing.sub} />
-          <Pricing
-            downloadUrl={SITE.downloadUrl}
-            free={c.pricing.free}
-            pro={c.pricing.pro}
-            max={c.pricing.max}
-            perMonth={c.pricing.perMonth}
-            forever={c.pricing.forever}
-            popular={c.pricing.popular}
-            topup={c.pricing.topup}
-          />
+          <Pricing downloadUrl={SITE.downloadUrl} copy={c.pricing} />
         </section>
 
         {/* ── Trust strip ── */}

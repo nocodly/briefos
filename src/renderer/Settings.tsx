@@ -4,7 +4,7 @@ import { invoke } from './lib/ipc'
 import { detectSystemLanguage } from './lib/systemLanguage'
 import { supabase } from './lib/supabaseClient'
 import { getUsage, type UsageInfo } from './lib/usage'
-import { openBillingPortal, openCheckout, usePrices, type Checkout } from './lib/billing'
+import { HOUR_PACKS, openBillingPortal, openCheckout, PRICES, type Checkout } from './lib/billing'
 import { AGENT_NAMES, detectAgents, type AgentId, type AgentInfo } from './components/Agent'
 import { LanguageFields } from './components/LanguageFields'
 
@@ -227,84 +227,107 @@ export default function Settings({ navigate }: { navigate: NavigateFn }) {
 // ── Plan & hours ────────────────────────────────────────────────────────────
 function PlanCard({ usage, onError }: { usage: UsageInfo | null; onError: (m: string) => void }) {
   const go = (kind: Checkout) => openCheckout(kind).catch((e) => onError((e as Error).message))
-  const PRICES = usePrices()
+  const [yearly, setYearly] = useState(false)
   if (!usage) return <div className="text-[12px] text-text-3">Loading usage…</div>
 
   const name = usage.tier === 'max' ? 'Pro Max' : usage.tier === 'pro' ? 'Pro' : 'Free'
-  const limited = usage.hoursLimit !== null
-  const pct = limited ? Math.min(1, usage.hoursUsed / Math.max(usage.hoursLimit!, 0.01)) : 0
+  const paid = usage.tier !== 'free'
+  const pct = Math.min(1, usage.hoursUsed / Math.max(usage.hoursLimit, 0.01))
+  const pro: Checkout = yearly ? 'pro_year' : 'pro'
+  const max: Checkout = yearly ? 'max_year' : 'max'
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="font-display text-[18px] font-bold text-text">{name}</div>
-          <div className="mt-0.5 text-[12px] text-text-3">
-            {usage.tier === 'free'
-              ? `${usage.meetingsUsed} of ${usage.meetingsLimit} meetings used this month`
-              : usage.tier === 'max'
-                ? '100 hours a month, everything in Pro'
-                : '25 hours a month, all templates, exports, question cards and agent'}
-          </div>
+      <div>
+        <div className="font-display text-[18px] font-bold text-text">{name}</div>
+        <div className="mt-0.5 text-[12px] text-text-3">
+          {usage.tier === 'free'
+            ? '3 hours a month, calls up to 60 min'
+            : usage.tier === 'max'
+              ? '60 hours a month, calls up to 5 h, everything in Pro plus Notion and Slack'
+              : '15 hours a month, calls up to 3 h, Ask AI, brief, estimate, follow-up email, PDF'}
         </div>
       </div>
 
-      {limited && (
+      <div>
+        <div className="mb-1.5 flex justify-between text-[11.5px] text-text-2">
+          <span>
+            {usage.hoursUsed.toFixed(1)} of {usage.hoursLimit.toFixed(0)} h used this month
+            {usage.bonusHours > 0 ? ` (incl. +${usage.bonusHours.toFixed(0)} h added)` : ''}
+          </span>
+          <span className={pct >= 0.8 ? 'text-amber' : 'text-text-3'}>{Math.round(pct * 100)}%</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-white/[.06]">
+          <div
+            className={`h-full rounded-full ${pct >= 1 ? 'bg-red' : pct >= 0.8 ? 'bg-amber' : 'bg-accent'}`}
+            style={{ width: `${pct * 100}%` }}
+          />
+        </div>
+        {pct >= 0.8 && (
+          <p className="mt-1.5 text-[11.5px] text-amber">
+            {pct >= 1
+              ? `Hours used up — a call in progress always finishes; ${paid ? 'add hours' : 'upgrade'} to start new ones.`
+              : paid
+                ? 'Running low — add hours any time, they last until the end of the month.'
+                : 'Running low — Pro gives you 15 hours a month.'}
+          </p>
+        )}
+      </div>
+
+      {usage.tier !== 'max' && (
         <div>
-          <div className="mb-1.5 flex justify-between text-[11.5px] text-text-2">
-            <span>
-              {usage.hoursUsed.toFixed(1)} of {usage.hoursLimit!.toFixed(0)} h used this month
-              {usage.bonusHours > 0 ? ` (incl. +${usage.bonusHours.toFixed(0)} h added)` : ''}
-            </span>
-            <span className={pct >= 0.8 ? 'text-amber' : 'text-text-3'}>{Math.round(pct * 100)}%</span>
+          <div className="mb-2.5 inline-flex rounded-xl border border-border bg-white/[.04] p-1 text-[12px] font-semibold">
+            {[false, true].map((y) => (
+              <button
+                key={String(y)}
+                onClick={() => setYearly(y)}
+                className={`rounded-lg px-3 py-1.5 transition-all ${yearly === y ? 'bg-white/[.12] text-text' : 'text-text-3 hover:text-text-2'}`}
+              >
+                {y ? 'Yearly · 2 months free' : 'Monthly'}
+              </button>
+            ))}
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-white/[.06]">
-            <div
-              className={`h-full rounded-full ${pct >= 1 ? 'bg-red' : pct >= 0.8 ? 'bg-amber' : 'bg-accent'}`}
-              style={{ width: `${pct * 100}%` }}
-            />
+          <div className="flex flex-wrap gap-2">
+            {usage.tier === 'free' && (
+              <button onClick={() => void go(pro)} className="btn-accent rounded-xl px-4 py-2 text-[13px] font-semibold">
+                <i className="ti ti-crown text-[15px]" /> Pro — {PRICES[pro]} · 15 h a month
+              </button>
+            )}
+            <button
+              onClick={() => void go(max)}
+              className={`${usage.tier === 'free' ? 'border border-border bg-white/[.06] text-text hover:border-accent/50' : 'btn-accent'} rounded-xl px-4 py-2 text-[13px] font-semibold`}
+            >
+              Pro Max — {PRICES[max]} · 60 h a month
+            </button>
           </div>
-          {pct >= 0.8 && (
-            <p className="mt-1.5 text-[11.5px] text-amber">
-              {pct >= 1
-                ? 'Hours used up — meetings in progress always finish; add hours to start new ones.'
-                : 'Running low — add 10 hours any time, they last until the end of the month.'}
-            </p>
-          )}
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {usage.tier === 'free' && (
-          <button onClick={() => void go('pro')} className="btn-accent rounded-xl px-4 py-2 text-[13px] font-semibold">
-            <i className="ti ti-crown text-[15px]" /> Upgrade to Pro — {PRICES.pro}
-          </button>
-        )}
-        {usage.tier !== 'max' && (
-          <button
-            onClick={() => void go('max')}
-            className={`${usage.tier === 'free' ? 'border border-border bg-white/[.06] text-text' : 'btn-accent'} rounded-xl px-4 py-2 text-[13px] font-semibold`}
-          >
-            Pro Max — {PRICES.max} · 100 h
-          </button>
-        )}
-        {limited && (
-          <button
-            onClick={() => void go('topup')}
-            className="rounded-xl border border-border bg-white/[.06] px-4 py-2 text-[13px] font-semibold text-text hover:border-accent/50"
-          >
-            <i className="ti ti-plus text-[14px]" /> Add 10 hours — {PRICES.topup}
-          </button>
-        )}
-        {usage.tier !== 'free' && (
-          <button
-            onClick={() => void openBillingPortal().catch((e) => onError((e as Error).message))}
-            className="rounded-xl border border-border bg-white/[.06] px-4 py-2 text-[13px] font-semibold text-text hover:border-accent/50"
-          >
-            <i className="ti ti-settings text-[14px]" /> Manage or cancel subscription
-          </button>
-        )}
-      </div>
+      {paid && (
+        <div>
+          <div className="mb-2 text-[11.5px] text-text-3">Extra hours — valid until the end of this month</div>
+          <div className="flex flex-wrap gap-2">
+            {HOUR_PACKS.map((p) => (
+              <button
+                key={p.kind}
+                onClick={() => void go(p.kind)}
+                className="rounded-xl border border-border bg-white/[.06] px-4 py-2 text-[13px] font-semibold text-text hover:border-accent/50"
+              >
+                +{p.hours} h — {PRICES[p.kind]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {paid && (
+        <button
+          onClick={() => void openBillingPortal().catch((e) => onError((e as Error).message))}
+          className="rounded-xl border border-border bg-white/[.06] px-4 py-2 text-[13px] font-semibold text-text hover:border-accent/50"
+        >
+          <i className="ti ti-settings text-[14px]" /> Manage or cancel subscription
+        </button>
+      )}
     </div>
   )
 }

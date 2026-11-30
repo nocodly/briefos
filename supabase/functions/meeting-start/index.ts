@@ -1,4 +1,5 @@
 import { ApiError, adminClient, authenticate, json, serve } from '../_shared/http.ts'
+import { LIMITS } from '../_shared/plans.ts'
 
 // =============================================================================
 // POST /meeting-start
@@ -25,12 +26,15 @@ serve(async (req) => {
 
   if (!row?.meeting_id) {
     if (row?.reason === 'hours_used') {
+      const h = auth.limits.monthlyMinutes! / 60
       throw new ApiError(
         402,
         'hours_used',
         auth.limits.tier === 'max'
-          ? `You've used your ${auth.limits.monthlyMinutes! / 60} hours this month. Add 10 more hours or wait for the next month.`
-          : `You've used your ${auth.limits.monthlyMinutes! / 60} Pro hours this month. Add 10 hours, or move to Pro Max for 100 hours.`
+          ? `You've used your ${h} hours this month. Add more hours or wait for the next month.`
+          : auth.limits.tier === 'pro'
+            ? `You've used your ${h} Pro hours this month. Add hours, or move to Pro Max for ${LIMITS.max.monthlyMinutes! / 60} hours.`
+            : `You've used your ${h} free hours this month. Upgrade to Pro for ${LIMITS.pro.monthlyMinutes! / 60} hours a month.`
       )
     }
     throw new ApiError(
@@ -48,7 +52,8 @@ serve(async (req) => {
       maxMeetingMinutes: auth.limits.maxMeetingMinutes,
       historyDays: auth.limits.historyDays,
       templates: auth.limits.templates,
-      proFeatures: auth.limits.proFeatures
+      proFeatures: auth.limits.proFeatures,
+      integrations: auth.limits.integrations
     }
   })
 })

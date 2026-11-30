@@ -17,7 +17,6 @@ import { ApiError, adminClient, authenticate, corsHeaders, requireEnv, serve } f
 // =============================================================================
 
 const MODEL = Deno.env.get('ASK_MODEL') ?? 'gpt-4.1-mini'
-const CAP = { free: 20, pro: 200, max: 400 } as const
 
 interface Line {
   speaker: 'me' | 'them'
@@ -56,20 +55,18 @@ serve(async (req) => {
   const native = String(body.nativeLanguage ?? '').trim().slice(0, 40) || null
   const context = String(body.context ?? '').slice(0, 4000)
 
+  if (!auth.limits.proFeatures) {
+    throw new ApiError(402, 'pro_required', 'Ask AI during calls is part of Pro. Upgrade in Settings → Plan.')
+  }
+
   const { data: allowed, error } = await adminClient().rpc('try_use_hint', {
     p_user: auth.userId,
     p_meeting: meetingId,
-    p_cap: CAP[auth.limits.tier]
+    p_cap: auth.limits.cardsPerCall
   })
   if (error) throw new Error(`try_use_hint failed: ${error.message}`)
   if (!allowed) {
-    throw new ApiError(
-      402,
-      'hint_quota',
-      auth.limits.tier === 'free'
-        ? `You used the ${CAP.free} free AI answers for this call. Pro gives you up to ${CAP.pro} per call.`
-        : 'AI answer limit for this call reached.'
-    )
+    throw new ApiError(402, 'hint_quota', 'AI answer limit for this call reached.')
   }
 
   const system = [

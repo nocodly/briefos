@@ -33,7 +33,7 @@ Entenda Clientes em Inglês · Perguntas Traduzidas ao Vivo · Briefing e Orçam
 **Meta:**
 - Основний текст: Cliente gringo fala rápido e você entende só metade? O Minutama mostra cada pergunta dele na sua tela, traduzida para o português. Depois da chamada, você recebe briefing, orçamento e e-mail prontos. Grátis para Windows.
 - Заголовок: Nunca mais perca o que o cliente perguntou
-- Опис: 10 chamadas grátis por mês
+- Опис: 3 horas grátis por mês
 - Аудиторія: Бразилія, 20–45 років, інтереси Upwork, Fiverr, Workana, 99Freelas, Freelancer, Desenvolvimento web, Design gráfico.
 
 ## 2. Мексика, Колумбія, Аргентина (іспанська, Pro $7)
@@ -51,7 +51,7 @@ Entiende a Tu Cliente · Preguntas Traducidas en Vivo · Brief y Presupuesto Lis
 **Meta:**
 - Основний текст: ¿Tu cliente habla inglés rápido y entiendes solo la mitad? Minutama muestra cada pregunta en tu pantalla, traducida al español. Al terminar la llamada recibes el brief, el presupuesto y el email listos. Gratis para Windows.
 - Заголовок: No vuelvas a perder lo que preguntó tu cliente
-- Опис: 10 llamadas gratis al mes
+- Опис: 3 horas gratis al mes
 - Аудиторія: MX, CO, AR, 20–45 років, інтереси Upwork, Fiverr, Workana, Freelancer, Trabajo remoto, Desarrollo web.
 
 ## 3. Індія (англійська сторінка, картки гінді, Pro $5)
@@ -69,7 +69,7 @@ Never Miss a Client Question · Live Question Cards · Brief + Estimate After Ca
 **Meta:**
 - Основний текст: US client talking fast on a call? Minutama shows every question on your screen, explains hard terms, and after the call writes the brief, the estimate and the follow-up email. Free for Windows.
 - Заголовок: Never miss what your client asked
-- Опис: 10 calls a month free
+- Опис: 3 hours a month free
 - Аудиторія: Індія, 21–40 років, інтереси Upwork, Fiverr, Freelancer.com, Toptal, Remote work, Web development.
 
 ---

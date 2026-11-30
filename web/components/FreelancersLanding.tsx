@@ -3,7 +3,7 @@ import { AfterCallDemo } from './AfterCallDemo'
 import { Footer, Nav, WindowsIcon } from './Chrome'
 import { LiveCallDemo } from './LiveCallDemo'
 import { QuestionCardDemo } from './QuestionCardDemo'
-import { RegionalPricing } from './RegionalPricing'
+import { PricingCards } from './PricingCards'
 import { Waitlist } from './Waitlist'
 import { COPY, type Locale } from '@/lib/freelancers-i18n'
 import { SITE } from '@/lib/site'
@@ -166,7 +166,7 @@ export function FreelancersLanding({ locale }: { locale: Locale }) {
         {/* ── Pricing ── */}
         <section id="pricing" className="scroll-mt-20 border-t border-line bg-sand/60 py-20">
           <div className="container-x">
-            <RegionalPricing locale={locale} downloadUrl={SITE.downloadUrl} copy={t.pricing} />
+            <PricingCards downloadUrl={SITE.downloadUrl} copy={t.pricing} />
           </div>
         </section>
 

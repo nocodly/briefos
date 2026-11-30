@@ -326,33 +326,19 @@ function Centered({ icon, text, spin }: { icon: string; text: string; spin?: boo
 }
 
 function UsageBadge({ usage }: { usage: UsageInfo }) {
-  if (usage.hoursLimit !== null) {
-    const left = Math.max(0, usage.hoursLimit - usage.hoursUsed)
-    const pct = usage.hoursLimit > 0 ? usage.hoursUsed / usage.hoursLimit : 1
-    const tone =
-      pct >= 1
-        ? 'bg-red-soft text-red border-red/20'
-        : pct >= 0.8
-          ? 'bg-amber-soft text-amber border-amber/20'
-          : 'bg-green-soft text-green border-green/20'
-    return (
-      <div className={`flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-full border ${tone}`}>
-        <i className="ti ti-crown text-[13px]" />
-        {usage.tier === 'max' ? 'Pro Max' : 'Pro'} · {left < 10 ? left.toFixed(1) : Math.round(left)} h left this month
-      </div>
-    )
-  }
-  const left = Math.max(0, (usage.meetingsLimit ?? 0) - usage.meetingsUsed)
+  const left = Math.max(0, usage.hoursLimit - usage.hoursUsed)
+  const pct = usage.hoursLimit > 0 ? usage.hoursUsed / usage.hoursLimit : 1
   const tone =
-    left === 0
+    pct >= 1
       ? 'bg-red-soft text-red border-red/20'
-      : left <= 3
+      : pct >= 0.8
         ? 'bg-amber-soft text-amber border-amber/20'
-        : 'bg-accent-soft text-accent border-accent/20'
+        : 'bg-green-soft text-green border-green/20'
+  const name = usage.tier === 'max' ? 'Pro Max' : usage.tier === 'pro' ? 'Pro' : 'Free'
   return (
     <div className={`flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-full border ${tone}`}>
-      <i className="ti ti-gift text-[13px]" />
-      {usage.meetingsUsed}/{usage.meetingsLimit} free meetings this month
+      <i className={`ti ti-${usage.tier === 'free' ? 'gift' : 'crown'} text-[13px]`} />
+      {name} · {left < 10 ? left.toFixed(1) : Math.round(left)} h left this month
     </div>
   )
 }

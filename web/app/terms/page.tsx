@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { LegalPage } from '@/components/LegalPage'
+import { HOUR_PACKS, formatUsd } from '@/lib/prices'
 import { LEGAL, PLANS } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -43,18 +44,21 @@ export default function Terms() {
       <h2>4. Plans and payment</h2>
       <ul>
         <li>
-          Free: {PLANS.free.meetingsPerMonth} meetings per month, up to {PLANS.free.maxMeetingMinutes} minutes each.
+          Free: {PLANS.free.monthlyHours} hours of calls per calendar month, up to {PLANS.free.maxMeetingMinutes} minutes
+          per call.
         </li>
         <li>
-          Pro with {PLANS.pro.monthlyHours} hours of meetings a month and Pro Max with {PLANS.max.monthlyHours} hours a
-          month. The price depends on your country (purchasing-power pricing) and is shown before you pay; it is{' '}
-          {PLANS.pro.price} and {PLANS.max.price} per month in most countries. Billed in advance through Stripe, renews
-          automatically until cancelled. Unused hours do not carry over.
+          Pro: {PLANS.pro.monthlyHours} hours of calls per calendar month, up to {PLANS.pro.maxMeetingMinutes / 60} hours
+          per call, for {PLANS.pro.month} per month or {PLANS.pro.year} per year. Pro Max: {PLANS.max.monthlyHours} hours
+          per calendar month, up to {PLANS.max.maxMeetingMinutes / 60} hours per call, for {PLANS.max.month} per month or{' '}
+          {PLANS.max.year} per year. Billed in advance through Stripe, renews automatically until cancelled. Yearly plans
+          have the same monthly hours. Unused hours do not carry over.
         </li>
         <li>
-          Extra hours: {PLANS.topup.hours} hours for {PLANS.topup.price} (or your country&apos;s price), a one-time purchase valid until the end of the
-          calendar month (UTC). When your hours are used up, a meeting already in progress continues to the end; new
-          meetings need more hours or a higher plan.
+          Extra hours (Pro and Pro Max): {HOUR_PACKS.map((p) => `${p.hours} hours for ${formatUsd(p.cents)}`).join(', ')}, a
+          one-time purchase valid until the end of the calendar month (UTC). When your monthly hours are used up, a call
+          already in progress is not cut off for that reason (the limit per call still applies); new calls need more hours
+          or a higher plan.
         </li>
         <li>
           You can cancel anytime at <a href="/account">minutama.com/account</a> or in the app (Settings → Plan); your plan

@@ -12,6 +12,9 @@ export interface Template {
   instructions?: string
 }
 
+/** Free: what a client call's notes contain (the detailed brief is Pro). */
+export const BASIC_SECTIONS = ['Summary', 'Key points', 'Action items']
+
 export const TEMPLATES: Record<string, Template> = {
   'client-call': {
     id: 'client-call',

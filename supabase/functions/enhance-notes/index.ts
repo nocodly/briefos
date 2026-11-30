@@ -1,5 +1,5 @@
 import { ApiError, adminClient, authenticate, json, requireEnv, serve } from '../_shared/http.ts'
-import { TEMPLATES } from '../_shared/templates.ts'
+import { BASIC_SECTIONS, TEMPLATES } from '../_shared/templates.ts'
 
 // =============================================================================
 // POST /enhance-notes   (application/json)
@@ -167,11 +167,17 @@ serve(async (req) => {
 
   if (!meetingId) throw new ApiError(400, 'bad_request', 'meetingId is required.')
 
-  const template = TEMPLATES[templateId]
-  if (!template) throw new ApiError(400, 'bad_request', `Unknown template "${templateId}".`)
+  const full = TEMPLATES[templateId]
+  if (!full) throw new ApiError(400, 'bad_request', `Unknown template "${templateId}".`)
   if (!auth.limits.templates.includes(templateId)) {
-    throw new ApiError(402, 'template_locked', `The "${template.name}" template is available on Pro.`)
+    throw new ApiError(402, 'template_locked', `The "${full.name}" template is available on Pro.`)
   }
+  // The client-call brief, estimate and follow-up email are Pro; Free gets a
+  // basic summary of the call.
+  const template =
+    templateId === 'client-call' && !auth.limits.proFeatures
+      ? { ...full, sections: BASIC_SECTIONS, instructions: undefined }
+      : full
 
   // The meeting must belong to the caller (also stops reuse of foreign ids).
   const db = adminClient()

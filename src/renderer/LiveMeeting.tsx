@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Markdown from './components/Markdown'
 import ShareMenu from './components/ShareMenu'
-import { openCheckout, usePrices } from './lib/billing'
+import { openCheckout, PRICES } from './lib/billing'
 import { TEMPLATE_OPTIONS } from './lib/api'
 import {
   activeDurationMs,
@@ -412,25 +412,24 @@ function CallContextBox() {
   )
 }
 
-// Buttons on the "limit reached" banner: hours → top-up (+ Pro Max for Pro),
-// meeting count (Free) → upgrade to Pro.
+// Buttons on the "limit reached" banner: Free → Pro; Pro → more hours or Pro
+// Max; Pro Max → more hours. The server's message says which plan it is.
 function LimitActions({ error }: { error: string }) {
-  const PRICES = usePrices()
-  const hours = /hour/i.test(error)
+  const isPro = /Pro hours/i.test(error)
   const isMax = /wait for the next month/i.test(error)
   return (
     <span className="flex gap-1.5">
-      {hours && (
-        <button onClick={() => void openCheckout('topup').catch(() => {})} className="btn-accent rounded-lg px-2.5 py-1 text-[12px] font-semibold">
-          +10 h · {PRICES.topup}
+      {(isPro || isMax) && (
+        <button onClick={() => void openCheckout('topup10').catch(() => {})} className="btn-accent rounded-lg px-2.5 py-1 text-[12px] font-semibold">
+          +10 h · {PRICES.topup10}
         </button>
       )}
       {!isMax && (
         <button
-          onClick={() => void openCheckout(hours ? 'max' : 'pro').catch(() => {})}
+          onClick={() => void openCheckout(isPro ? 'max' : 'pro').catch(() => {})}
           className="rounded-lg border border-amber/40 px-2.5 py-1 text-[12px] font-semibold hover:bg-amber/10"
         >
-          {hours ? `Pro Max · ${PRICES.max}` : `Upgrade · ${PRICES.pro}`}
+          {isPro ? `Pro Max · ${PRICES.max}` : `Upgrade · ${PRICES.pro}`}
         </button>
       )}
     </span>

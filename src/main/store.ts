@@ -135,6 +135,12 @@ export function isPro(): boolean {
 }
 
 /** Full feature access: BYOK users get all features since they pay for their own API. */
+/** Notion and Slack are part of Pro Max. */
+export function isMaxPlan(): boolean {
+  const plan = store.get('plan')
+  return plan === 'max' || plan === 'enterprise'
+}
+
 export function isProOrByok(): boolean {
   const plan = store.get('plan')
   return plan === 'pro' || plan === 'max' || plan === 'enterprise' || plan === 'byok'

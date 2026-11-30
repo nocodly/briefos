@@ -224,8 +224,8 @@ export function billingPortal(): Promise<{ url: string; login?: boolean }> {
   return call<{ url: string; login?: boolean }>('billing-portal', '{}', true)
 }
 
-/** Stripe Checkout with the price for the buyer's region (see functions/checkout). */
-export function createCheckout(input: { kind: 'pro' | 'max' | 'topup'; country: string | null }): Promise<{ url: string }> {
+/** Stripe Checkout for a plan or an hour pack (see functions/checkout). */
+export function createCheckout(input: { kind: string }): Promise<{ url: string }> {
   return call<{ url: string }>('checkout', JSON.stringify(input), true)
 }
 

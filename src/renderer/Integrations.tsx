@@ -53,7 +53,7 @@ export default function Integrations({ navigate }: { navigate: NavigateFn }) {
   const { s, set, saved, error } = useAppSettings()
 
   return (
-    <Page title="Integrations" subtitle="Send your meetings where you work. Exports to Notion and Slack are part of Pro." wide>
+    <Page title="Integrations" subtitle="Send your meetings where you work. Exports to Notion and Slack are part of Pro Max." wide>
       {error && <div className="rounded-lg border border-red/20 bg-red-soft px-3 py-2 text-[12px] text-red">{error}</div>}
 
       <div className="grid gap-4 md:grid-cols-2">

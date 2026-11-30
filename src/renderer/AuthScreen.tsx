@@ -335,7 +335,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
             {tab === 'register' ? 'Create your account' : 'Welcome back'}
           </h2>
           <p className="text-[13px] text-text-3 mb-6">
-            {tab === 'register' ? '10 free meetings a month — no card needed.' : 'Sign in to continue to Minutama.'}
+            {tab === 'register' ? '3 free hours of calls a month — no card needed.' : 'Sign in to continue to Minutama.'}
           </p>
 
           <div className="flex gap-1 bg-sand/70 rounded-xl p-1 mb-5">

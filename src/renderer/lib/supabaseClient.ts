@@ -46,10 +46,3 @@ export async function incrementMeetingCount(userId: string): Promise<void> {
   const { error } = await supabase.rpc('increment_meetings', { user_id: userId })
   if (error) throw new Error(error.message)
 }
-
-export const TRIAL_LIMIT = 10
-
-// Stripe Payment Link for Pro plan — set in .env as VITE_STRIPE_PRO_LINK
-// Format: https://buy.stripe.com/xxxxx
-// client_reference_id (user ID) is appended dynamically before opening
-export const STRIPE_PRO_LINK = import.meta.env.VITE_STRIPE_PRO_LINK as string | undefined

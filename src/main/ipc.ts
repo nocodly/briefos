@@ -4,7 +4,7 @@ const { autoUpdater } = pkg
 import { getMainWindow, getOverlayWindow, takeRendererCrash, takeDeepLink } from './index'
 import { getDatabase } from '@storage/Database'
 import { deleteMeetingFiles } from '@storage/FileManager'
-import { getSetting, setSetting, getAllSettings, isProOrByok, type AppSettings } from './store'
+import { getSetting, setSetting, getAllSettings, isMaxPlan, isProOrByok, type AppSettings } from './store'
 import {
   getRecordingStatus,
   reportRecordingState,
@@ -118,8 +118,12 @@ export function emitRecordingTick(durationMs: number): void {
 // until BYOK is removed from the app.
 function requireProOrByok(): void {
   if (!isProOrByok()) {
-    throw new Error('PDF, Notion, Slack and email exports are part of Minutama Pro. Copy to clipboard is free.')
+    throw new Error('PDF and email exports are part of Minutama Pro. Copy to clipboard is free.')
   }
+}
+
+function requireMax(): void {
+  if (!isMaxPlan()) throw new Error('Notion and Slack are part of Minutama Pro Max. Upgrade in Settings → Plan.')
 }
 
 // Prompt for a PDF save location; returns null if the user cancels.
@@ -393,7 +397,7 @@ export function registerIpcHandlers(): void {
     return { path }
   })
   handle('export:notion', async (_e, meetingId: string) => {
-    requireProOrByok()
+    requireMax()
     const pageId = await exportToNotion(
       meetingId,
       getSetting('notionToken'),
@@ -402,7 +406,7 @@ export function registerIpcHandlers(): void {
     return { pageId }
   })
   handle('export:slack', async (_e, payload: { meetingId: string; webhookUrl: string }) => {
-    requireProOrByok()
+    requireMax()
     const webhookUrl = payload.webhookUrl || getSetting('slackWebhookUrl')
     await exportToSlack(payload.meetingId, webhookUrl)
     return { ok: true }
