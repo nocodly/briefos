@@ -2,6 +2,7 @@
 // Stripe for Minutama: check, create the new prices, retire the old ones.
 //
 //   node scripts/stripe-setup.mjs           check only (changes nothing)
+//   node scripts/stripe-setup.mjs setup   check, show the result, ask, then apply
 //   node scripts/stripe-setup.mjs apply     create missing prices, update the
 //                                           customer portal's plan list
 //   node scripts/stripe-setup.mjs retire    switch off old prices and the
@@ -229,6 +230,16 @@ export async function run(stripe, mode, log = console.log) {
   return { bad, ready }
 }
 
+function ask(question) {
+  return new Promise((resolve) => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout })
+    rl.question(question, (a) => {
+      rl.close()
+      resolve(a.trim())
+    })
+  })
+}
+
 function askKey() {
   return new Promise((resolve) => {
     const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true })
@@ -237,13 +248,13 @@ function askKey() {
       process.stdout.write('\n')
       resolve(k.trim())
     })
-    rl._writeToOutput = () => {}
+    rl._writeToOutput = () => {} // hides what is typed
   })
 }
 
 if (process.argv[1]?.endsWith('stripe-setup.mjs')) {
   const mode = process.argv[2] ?? 'check'
-  if (!['check', 'apply', 'retire'].includes(mode)) {
+  if (!['check', 'setup', 'apply', 'retire'].includes(mode)) {
     console.error('Use: node scripts/stripe-setup.mjs [check|apply|retire]')
     process.exit(1)
   }
@@ -254,7 +265,18 @@ if (process.argv[1]?.endsWith('stripe-setup.mjs')) {
     if (!key.includes(ACCOUNT)) throw new Error(`This key is for another Stripe account (Minutama is …${ACCOUNT}). Nothing was changed.`)
     if (!key.includes('_live_')) throw new Error('Minutama uses live mode: enter the live key. Nothing was changed.')
     console.log(`Stripe account …${ACCOUNT}, LIVE · ${mode}\n`)
-    await run(client(key), mode)
+    const stripe = client(key)
+    if (mode === 'setup') {
+      const { ready } = await run(stripe, 'check')
+      const yes = await ask(ready ? '
+Prices exist. Update the customer portal if needed? (yes/no) ' : '
+Create the 7 new prices and update the customer portal? (yes/no) ')
+      if (!/^y(es)?$/i.test(yes)) console.log('Nothing was changed.')
+      else {
+        console.log('')
+        await run(stripe, 'apply')
+      }
+    } else await run(stripe, mode)
   } catch (err) {
     console.error('Stopped:', err.message)
     process.exitCode = 1
