@@ -33,5 +33,5 @@ export const PRICES: Record<PriceKind, PriceDef> = {
 export function priceKind(raw: unknown): PriceKind | null {
   const k = String(raw ?? '')
   if (k === 'topup') return 'topup10'
-  return k in PRICES ? (k as PriceKind) : null
+  return Object.hasOwn(PRICES, k) ? (k as PriceKind) : null
 }
