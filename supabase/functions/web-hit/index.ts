@@ -1,0 +1,30 @@
+import { ApiError, adminClient, json, serve } from '../_shared/http.ts'
+
+// =============================================================================
+// POST /web-hit   { source, event, device }   — anonymous visit counter of
+// minutama.com. Only the daily counter for the three values below is kept.
+// Deployed without JWT check: visitors have no account.
+// =============================================================================
+
+const SOURCES = ['instagram', 'tiktok', 'youtube', 'facebook', 'linkedin', 'reddit', 'google', 'ai', 'microsoft', 'other', 'direct']
+const EVENTS = ['visit', 'download', 'try_call', 'pricing']
+const DEVICES = ['phone', 'desktop']
+const ALLOWED_ORIGINS = ['https://minutama.com', 'https://www.minutama.com']
+
+serve(async (req) => {
+  if (!ALLOWED_ORIGINS.includes(req.headers.get('origin') ?? '')) throw new ApiError(403, 'origin', 'Not allowed.')
+  const raw = await req.text()
+  if (raw.length > 300) throw new ApiError(400, 'bad_request', 'Too long.')
+  let b: { source?: string; event?: string; device?: string } | null
+  try {
+    b = JSON.parse(raw)
+  } catch {
+    throw new ApiError(400, 'bad_request', 'Expected JSON body.')
+  }
+  if (!SOURCES.includes(String(b?.source)) || !EVENTS.includes(String(b?.event)) || !DEVICES.includes(String(b?.device))) {
+    throw new ApiError(400, 'bad_request', 'Unknown value.')
+  }
+  const { error } = await adminClient().rpc('add_web_hit', { p_source: b!.source, p_event: b!.event, p_device: b!.device })
+  if (error) throw new Error(`add_web_hit failed: ${error.message}`)
+  return json({ ok: true })
+})

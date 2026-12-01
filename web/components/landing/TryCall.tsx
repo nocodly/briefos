@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { hit } from '@/lib/hits'
 import { SITE } from '@/lib/site'
 import { WindowsIcon } from '../Chrome'
 import { Icon } from './Icon'
@@ -112,7 +113,7 @@ export function TryCallButton({ copy, className, children, defaultLang }: { copy
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={className}>
+      <button type="button" onClick={() => { hit('try_call'); setOpen(true) }} className={className}>
         {children ?? copy.button}
       </button>
       {open && <TryCallModal copy={copy} defaultLang={defaultLang} onClose={() => setOpen(false)} />}

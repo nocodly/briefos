@@ -75,8 +75,10 @@ export default function Privacy() {
       <p>
         Our hosting provider processes technical data (IP address, browser, time of request) in server logs to deliver
         and protect the website (Art. 6(1)(f) GDPR). We measure visits with Cloudflare Web Analytics, which does not
-        use cookies and does not track you across sites (Art. 6(1)(f) GDPR). We do not use advertising or analytics
-        cookies on this website.
+        use cookies and does not track you across sites (Art. 6(1)(f) GDPR). We also count, per
+        day, how many visits, trial calls and downloads came from which source (for example Instagram) and from phones or
+        computers. These are totals: no IP address, identifier or other personal data is stored for this, and nothing is
+        stored on your device. We do not use advertising or analytics cookies on this website.
       </p>
 
       <h2>4. Your responsibility when recording</h2>
