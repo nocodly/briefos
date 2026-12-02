@@ -47,6 +47,7 @@ export function Pricing({ downloadUrl, copy }: { downloadUrl: string; copy: Pric
               </div>
               <p className="min-h-[18px] text-[12.5px] text-accent-hi">{note}</p>
               <p className="mt-1 text-[13.5px] text-t-3">{c.tagline}</p>
+              {c.trial && <p className="mt-3 inline-block rounded-full bg-[#34D27B]/15 px-3 py-1 text-[13px] font-semibold text-[#34D27B]">🎁 {c.trial}</p>}
             </div>
             <ul className="mt-6 flex-1 space-y-2.5 text-[14.5px] text-t-2">
               {c.features.map((f) => (

@@ -47,6 +47,7 @@ export function PricingCards({ downloadUrl, copy }: { downloadUrl: string; copy:
             </div>
             <p className="min-h-[18px] text-[12.5px] text-accent-ink">{p.note}</p>
             <p className="mt-1 text-[14px] text-ink-3">{p.c.tagline}</p>
+            {p.c.trial && <p className="mt-3 inline-block rounded-full bg-[#E3F7EC] px-3 py-1 text-[13px] font-semibold text-[#0E7A45]">🎁 {p.c.trial}</p>}
             <a href={downloadUrl} className={`${p.featured ? 'btn-primary' : 'btn-ghost'} mt-6 w-full text-center`}>
               {p.c.cta}
             </a>

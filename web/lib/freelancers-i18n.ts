@@ -6,6 +6,8 @@ export type Locale = 'en' | 'es' | 'pt'
 
 interface PlanCopy {
   name: string
+  /** Badge on the Free card: new accounts get Pro for 7 days. */
+  trial?: string
   tagline: string
   cta: string
   features: string[]
@@ -153,6 +155,7 @@ const en: Copy = {
     popular: 'Most popular',
     free: {
       name: 'Free',
+      trial: 'First 7 days: Pro for free',
       tagline: 'Try AI on real client calls.',
       cta: 'Download free',
       features: ['3 hours of calls per month', 'Up to 60 min per call', 'Real-time translation', 'Live transcription', '20 AI question cards per call', 'Basic meeting summary', 'Zoom, Meet, Teams & more']
@@ -171,7 +174,7 @@ const en: Copy = {
     },
     extraTitle: 'Extra hours:',
     hours: 'hours',
-    footnote: 'All plans include real-time translation and AI assistance. Hours are per calendar month, on yearly plans too. Extra hours are for Pro and Pro Max and last until the end of the month. A call in progress is not cut off when your monthly hours run out. No VAT is charged (§ 19 UStG).'
+    footnote: 'All plans include real-time translation and AI assistance. Hours are per calendar month, on yearly plans too. Extra hours are for Pro and Pro Max and last until the end of the month. A call in progress is not cut off when your monthly hours run out. New accounts get Pro for 7 days, no card needed, then Free unless you upgrade. No VAT is charged (§ 19 UStG).'
   },
   faq: {
     title: 'Questions',
@@ -287,6 +290,7 @@ const es: Copy = {
     popular: 'El más elegido',
     free: {
       name: 'Gratis',
+      trial: 'Primeros 7 días: Pro gratis',
       tagline: 'Prueba la IA en llamadas reales.',
       cta: 'Descargar gratis',
       features: ['3 horas de llamadas al mes', 'Hasta 60 min por llamada', 'Traducción en tiempo real', 'Transcripción en vivo', '20 tarjetas de preguntas IA por llamada', 'Resumen básico de la reunión', 'Zoom, Meet, Teams y más']
@@ -305,7 +309,7 @@ const es: Copy = {
     },
     extraTitle: 'Horas extra:',
     hours: 'horas',
-    footnote: 'Todos los planes incluyen traducción en tiempo real y ayuda de IA. Las horas son por mes natural, también en los planes anuales. Las horas extra son para Pro y Pro Max y valen hasta fin de mes. Una llamada en curso no se corta al agotarse tus horas del mes. Sin IVA (§ 19 UStG).'
+    footnote: 'Todos los planes incluyen traducción en tiempo real y ayuda de IA. Las horas son por mes natural, también en los planes anuales. Las horas extra son para Pro y Pro Max y valen hasta fin de mes. Una llamada en curso no se corta al agotarse tus horas del mes. Las cuentas nuevas tienen Pro 7 días, sin tarjeta, y luego pasan a Gratis si no eliges un plan. Sin IVA (§ 19 UStG).'
   },
   faq: {
     title: 'Preguntas',
@@ -421,6 +425,7 @@ const pt: Copy = {
     popular: 'Mais escolhido',
     free: {
       name: 'Grátis',
+      trial: 'Primeiros 7 dias: Pro grátis',
       tagline: 'Teste a IA em chamadas reais.',
       cta: 'Baixar grátis',
       features: ['3 horas de chamadas por mês', 'Até 60 min por chamada', 'Tradução em tempo real', 'Transcrição ao vivo', '20 cartões de perguntas IA por chamada', 'Resumo básico da reunião', 'Zoom, Meet, Teams e mais']
@@ -439,7 +444,7 @@ const pt: Copy = {
     },
     extraTitle: 'Horas extras:',
     hours: 'horas',
-    footnote: 'Todos os planos incluem tradução em tempo real e ajuda de IA. As horas são por mês-calendário, também nos planos anuais. As horas extras são para Pro e Pro Max e valem até o fim do mês. Uma chamada em andamento não é cortada quando as horas do mês acabam. Sem IVA (§ 19 UStG).'
+    footnote: 'Todos os planos incluem tradução em tempo real e ajuda de IA. As horas são por mês-calendário, também nos planos anuais. As horas extras são para Pro e Pro Max e valem até o fim do mês. Uma chamada em andamento não é cortada quando as horas do mês acabam. Contas novas têm Pro por 7 dias, sem cartão, e depois passam para Grátis se você não escolher um plano. Sem IVA (§ 19 UStG).'
   },
   faq: {
     title: 'Perguntas',

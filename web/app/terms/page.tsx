@@ -48,7 +48,11 @@ export default function Terms() {
           per call.
         </li>
         <li>
-          Pro: {PLANS.pro.monthlyHours} hours of calls per calendar month, up to {PLANS.pro.maxMeetingMinutes / 60} hours
+          Pro trial: a new account has Pro for its first 7 days, free of charge and without a payment card. After that it
+          moves to Free automatically, unless you buy a plan. Nothing is charged and nothing renews.
+        </li>
+        <li>
+          Pro:{PLANS.pro.monthlyHours} hours of calls per calendar month, up to {PLANS.pro.maxMeetingMinutes / 60} hours
           per call, for {PLANS.pro.month} per month or {PLANS.pro.year} per year. Pro Max: {PLANS.max.monthlyHours} hours
           per calendar month, up to {PLANS.max.maxMeetingMinutes / 60} hours per call, for {PLANS.max.month} per month or{' '}
           {PLANS.max.year} per year. Billed in advance through Stripe, renews automatically until cancelled. Yearly plans
