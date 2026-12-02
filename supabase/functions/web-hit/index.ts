@@ -7,7 +7,7 @@ import { ApiError, adminClient, json, serve } from '../_shared/http.ts'
 // =============================================================================
 
 const SOURCES = ['instagram', 'tiktok', 'youtube', 'facebook', 'linkedin', 'reddit', 'google', 'ai', 'microsoft', 'other', 'direct']
-const EVENTS = ['visit', 'download', 'try_call', 'pricing']
+const EVENTS = ['visit', 'download', 'try_call', 'pricing', 'send_link']
 const DEVICES = ['phone', 'desktop']
 const ALLOWED_ORIGINS = ['https://minutama.com', 'https://www.minutama.com']
 

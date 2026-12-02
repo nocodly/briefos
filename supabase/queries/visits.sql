@@ -4,6 +4,7 @@ select source,
   sum(n) filter (where event = 'visit' and device = 'phone')    as from_phone,
   sum(n) filter (where event = 'pricing')                       as saw_pricing,
   sum(n) filter (where event = 'try_call')                      as opened_try_call,
+  sum(n) filter (where event = 'send_link')                     as asked_link_by_email,
   sum(n) filter (where event = 'download')                      as downloads
 from public.web_hits
 where day > (now() at time zone 'Europe/Berlin')::date - 14

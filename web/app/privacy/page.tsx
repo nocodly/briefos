@@ -66,6 +66,12 @@ export default function Privacy() {
         Account emails (for example password reset) are sent through Resend, Inc. (USA). Legal basis: Art. 6(1)(b)
         GDPR.
       </p>
+      <h3>Download link by email</h3>
+      <p>
+        On a phone you can ask us to email you the download link. We use the address only to send this one email through
+        Resend, Inc. (USA) and do not store it. To stop abuse we keep a one-way hash of the address and of your IP address
+        for two days. Legal basis: your request (Art. 6(1)(b) GDPR).
+      </p>
       <h3>Waitlist</h3>
       <p>
         If you join a waitlist we store your email address and the platform you are interested in, only to send you one

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Inter } from 'next/font/google'
 import { SITE } from '@/lib/site'
 import { Hits } from '@/components/Hits'
+import { SendLink } from '@/components/SendLink'
 import './globals.css'
 
 const display = Bricolage_Grotesque({
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Hits />
+        <SendLink />
       </body>
     </html>
   )
