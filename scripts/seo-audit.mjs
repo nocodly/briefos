@@ -78,7 +78,7 @@ for (const [u, r] of pages) {
     }
   }
   for (const m of h.matchAll(/<img\b[^>]*>/g)) if (!/\salt="[^"]+"/.test(m[0]) && !/aria-hidden="true"/.test(m[0])) add('warn', u, 'image without alt')
-  for (const m of h.matchAll(/<a\b[^>]*href="(\/[^"#?]*)/g)) links.add(m[1])
+  for (const m of h.matchAll(/<a\b[^>]*href="(\/[^"#?]*)/g)) { if (!m[1].startsWith('/cdn-cgi/')) links.add(m[1]) }
 }
 for (const [t, us] of titles) if (us.length > 1 && !us.every((x) => /freelancers/.test(x) || us.length === 2)) add('warn', us[0], `same title on ${us.length} pages: ${t}`)
 
