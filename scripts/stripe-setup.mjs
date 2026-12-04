@@ -298,9 +298,9 @@ function ask(question) {
 }
 
 // The key is never shown: one * per character, so you can see a paste arrived.
-function askKey() {
+export function askKey(label = 'Stripe secret key') {
   const { stdin, stdout } = process
-  stdout.write('Stripe secret key (shown as *, then press Enter): ')
+  stdout.write(`${label} (shown as *, then press Enter): `)
   if (!stdin.isTTY) return ask('')
   return new Promise((resolve, reject) => {
     let key = ''

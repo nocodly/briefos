@@ -25,8 +25,10 @@ Work in `C:\Users\Admin\Desktop\ВСЯ РОБОТА САША\BriefOS-project\bri
 - If Search Console data shows pages with impressions but CTR < 2 %: improve their title/description (one change, note the date to measure).
 - Add new ideas you found (questions freelancers ask, terms from real calls) to the bottom of the backlog.
 
-## 4. Check and commit
-`cd web && npx tsc --noEmit && npx next build`, local audit on port 3019, no errors. Commit locally (`SEO week YYYY-MM-DD: …`). Stop the local server.
+## 4. Check, commit on a branch, ask in Telegram
+Do the page work in the worktree `../briefos-ops` on a branch `ops/seo-YYYY-MM-DD` made from `origin/minutama/stage-0-security` (see skill `ops-execute` step 1), not in the owner's checkout.
+`cd web && npx tsc --noEmit && npx next build`, local audit on port 3019, no errors. Commit on the branch (`SEO week YYYY-MM-DD: …`). Stop the local server.
+Send it for one-tap publishing: JSON `{ "source": "seo", "title": "SEO тиждень YYYY-MM-DD: <pages>", "why": "…", "effort": "S", "done": true, "branch": "ops/seo-YYYY-MM-DD", "result": "<pages with URLs, checks>" }` → `node scripts/ops-bot.mjs propose <file>`. Bigger ideas (new page types, structure changes) → `propose` without `done` so the owner can say yes/no first.
 
 ## 5. Report `seo/reports/YYYY-MM-DD.md` (Ukrainian, ≤ 30 lines)
 - Що зроблено: pages written (with URLs), fixes.
@@ -34,4 +36,4 @@ Work in `C:\Users\Admin\Desktop\ВСЯ РОБОТА САША\BriefOS-project\bri
 - Що чекає на «Публікуй»: list of local commits.
 - Що потрібно від власника: e.g. Search Console screenshot, Cloudflare setting.
 - План на наступний тиждень: next 3 backlog items.
-Update `seo/log.md`. Then tell the owner the report is ready and what needs "Публікуй".
+Update `seo/log.md` (in the owner's checkout, commit locally). Send a 3–5 line summary with `node scripts/ops-bot.mjs notify "…"`.

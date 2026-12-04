@@ -23,9 +23,11 @@ Repo: `C:\Users\Admin\Desktop\ВСЯ РОБОТА САША\BriefOS-project\brief
 - Saturday: `ops-system-review` maintenance part (dependencies, speed).
 - Sunday: health only; pick the 3 most valuable open proposals for the coming week.
 
-## 3. Act
-- Small safe fixes: do them, verify (`npx tsc --noEmit`, `npx next build`, or the app's checks), commit locally. List them in the journal under "Зроблено".
-- Everything else: add to `ops/improvements.md` (Open, newest first) with evidence, effort, effect. Mark finished items as done with date and commit.
+## 3. Act — the owner decides in Telegram
+- Sync first: `node scripts/ops-bot.mjs list proposed approved working ready publish published rejected failed dropped` and update the statuses in `ops/improvements.md` (rejected ones are never proposed again).
+- New proposals (at most 3 a day, the most valuable first, none already open or rejected): add to `ops/improvements.md` with evidence, effort, effect, **and** send them: write a JSON file in the scratchpad `[{ "source": "product", "title": "…", "why": "…", "evidence": "…", "effort": "S" }]` (Ukrainian, plain words, title ≤ 120 chars) and run `node scripts/ops-bot.mjs propose <file>`. The owner taps «✅ Роби» / «❌ Ні»; the task `minutama-ops-executor` does the approved ones.
+- Small safe fixes (typo, broken link, alt text, obvious bug with a check): make them on a branch `ops/<short-name>` in the worktree `../briefos-ops` (see skill `ops-execute` steps 1 and 3.4–3.5), then send them with `"done": true, "branch": "ops/<short-name>", "result": "…"` — the owner gets only «🚀 Публікуй». Never commit product changes in the owner's checkout.
+- If `scripts/ops-bot.mjs` fails (no key, server down), fall back to listing the proposals in the report and say so.
 
 ## 4. Record
 - Journal `ops/journal/YYYY-MM-DD.md` (Ukrainian):
@@ -42,4 +44,4 @@ Repo: `C:\Users\Admin\Desktop\ВСЯ РОБОТА САША\BriefOS-project\brief
 - Commit the journal and improvements files locally (`ops: daily YYYY-MM-DD`).
 
 ## 5. Report to the owner (≤ 15 lines, Ukrainian)
-First line ✅ / ⚠️ / ❌. Then problems, numbers, what was done, the top 1–3 proposals, what waits for «Публікуй». If there is a ❌ (site, payments, server, email down), send a push notification (PushNotification) with one line.
+First line ✅ / ⚠️ / ❌. Then problems, numbers, what was done, the top 1–3 proposals, what waits for «Публікуй». Also send this report to Telegram: `node scripts/ops-bot.mjs notify "<report>"`. If there is a ❌ (site, payments, server, email down), send a push notification (PushNotification) with one line.

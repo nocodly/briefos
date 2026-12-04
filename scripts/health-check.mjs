@@ -77,6 +77,8 @@ for (const f of signedIn) {
   const s = await req(`${FN}/send-link`, { method: 'POST', headers: { origin: 'https://example.com' }, body: '{}' })
   if (s.status === 404) warn('Server', 'function send-link', 'not deployed yet')
   else ok('Server', 'function send-link (email link on phones)', s.status === 403, `${s.status}`)
+  const ob = await req(`${FN}/ops-bot`, { method: 'POST', headers: { 'x-ops-key': 'wrong' }, body: '{}' })
+  ok('Server', 'function ops-bot (Telegram approvals)', ob.status === 401, `${ob.status} (401 = alive, refuses strangers)`)
   const t = await req(`${FN}/try-call`, { method: 'POST', headers: { origin: 'https://example.com', 'Content-Type': 'application/json' }, body: '{}' })
   ok('Server', 'function try-call (demo call)', t.status === 403 || t.status === 401, `${t.status} (refuses calls from other sites)`)
   const p = await req('https://billing.stripe.com/p/login/7sY6oHa1SemFh0yeb2dIA00')

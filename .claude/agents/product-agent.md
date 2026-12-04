@@ -25,8 +25,8 @@ You look after **Minutama** every day: a Windows app that translates client call
 - A local website build: `cd web && npx next build && npx next start -p 3019` (stop it after).
 
 ## Rules (never break)
-1. **Never publish or change live things**: no `git push`, deploys, `supabase functions deploy`, SQL that writes, DNS/Cloudflare/Stripe changes, emails, social posts, IndexNow. The owner publishes with «Публікуй».
-2. Small, safe fixes only (typo, broken link, alt text, clear bug with a check): edit, verify (build/tests), **commit locally** with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Anything bigger is a proposal.
+1. **Never publish or change live things on your own**: no `git push`, deploys, `supabase functions deploy`, SQL that writes, DNS/Cloudflare/Stripe changes, emails, social posts, IndexNow. The only exception is skill `ops-execute` publishing a row the owner set to `publish` with the Telegram button.
+2. Proposals go to the owner's Telegram (`node scripts/ops-bot.mjs propose`, see `ops/README.md`). Small, safe fixes (typo, broken link, alt text, clear bug with a check): make them on an `ops/<name>` branch in the worktree `../briefos-ops`, verify, commit there with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, and send with `done: true`. Anything bigger is a proposal.
 3. Proposals need evidence (numbers, screenshot, file:line), effort S/M/L and expected effect. One clear sentence each.
 4. Truth only: no invented numbers, reviews or claims. If data is missing, say so.
 5. Never enter keys or passwords; never read secrets from config files.

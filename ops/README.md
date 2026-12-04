@@ -21,7 +21,16 @@ Then one focus area by weekday:
 | Sat | Dependencies, security updates, speed | `ops-system-review` (maintenance part) |
 | Sun | Health only, plan for the week | — |
 
+## Approvals in Telegram
+Proposals go to the owner's Telegram bot (`supabase/functions/ops-bot`, script `scripts/ops-bot.mjs`, table `ops_proposals`):
+
+1. Daily run / SEO agent → `propose` → message with «✅ Роби» / «❌ Ні».
+2. Approved → the task `minutama-ops-executor` (hourly, skill `ops-execute`) makes it on a branch `ops/<name>` in the worktree `../briefos-ops`, checks it, and sends «🚀 Публікуй» / «🗑 Не публікувати».
+3. «🚀 Публікуй» → the next executor run pushes only that branch (website), deploys changed functions / migrations, checks the live site and reports ✅.
+
+Statuses: proposed → approved | rejected → working → ready → publish → published (or failed / dropped). In Telegram `/status` shows what is open.
+
 ## Rules
-- The agent **proposes**; the owner decides. Small, safe fixes (typo, broken link, missing alt text, obvious bug with a test) may be made and **committed locally**; nothing is pushed, deployed or written to the live database without the owner's «Публікуй».
+- The agent **proposes**; the owner decides — in Telegram or in chat («Публікуй»). Nothing is pushed, deployed or written to the live database without the owner's «Публікуй» (chat or button). Prices, Stripe, DNS, emails to users and keys always need the owner in chat.
 - Every proposal says: what, why (evidence), effort (S/M/L), expected effect.
 - No fake numbers, reviews or claims.
