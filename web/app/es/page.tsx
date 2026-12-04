@@ -1,17 +1,23 @@
 import type { Metadata } from 'next'
 import { Landing } from '@/components/landing/Landing'
-import { COPY } from '@/lib/freelancers-i18n'
+import { JsonLd, LANGUAGES, SEO, homeFaq, jsonLd } from '@/lib/seo'
 
 // Spanish home page (same page as /, Spanish texts).
-const t = COPY.es.meta
+const t = SEO.es
 
 export const metadata: Metadata = {
   title: t.title,
   description: t.description,
-  alternates: { canonical: '/es', languages: { en: '/', es: '/es' } },
-  openGraph: { title: `${t.title} · Minutama`, description: t.description, locale: 'es_ES' }
+  alternates: { canonical: '/es', languages: LANGUAGES },
+  openGraph: { title: `${t.title} · Minutama`, description: t.description, locale: t.og, url: '/es' },
+  twitter: { title: `${t.title} · Minutama`, description: t.description }
 }
 
 export default function Page() {
-  return <Landing locale="es" />
+  return (
+    <>
+      <JsonLd data={jsonLd('es', homeFaq('es'))} />
+      <Landing locale="es" />
+    </>
+  )
 }

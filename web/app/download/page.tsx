@@ -4,8 +4,8 @@ import { Waitlist } from '@/components/Waitlist'
 import { SITE } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'Download for Windows',
-  description: 'Download Minutama for Windows 10 and 11 — free. AI meeting notes without a bot.',
+  title: 'Download Minutama for Windows (free)',
+  description: 'Download Minutama for Windows 10 and 11, free: live translation of your client calls, hints for hard terms, Ask AI and notes after the call. No bot joins.',
   alternates: { canonical: '/download' }
 }
 

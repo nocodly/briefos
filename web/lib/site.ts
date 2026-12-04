@@ -4,9 +4,9 @@
 export const SITE = {
   name: 'Minutama',
   url: 'https://minutama.com',
-  tagline: 'Your AI meeting agent. No bot joins the call.',
+  tagline: 'Live translation and AI notes for client calls',
   description:
-    'Minutama Agent listens to your calls right on your computer — no bot joins — writes clear notes, decisions and next steps, and gets them to where you work. Free for Windows.',
+    'Understand every client call in your language: live translation for Zoom, Meet and Teams, hints for hard terms and Ask AI when you freeze. Notes and the follow-up email after the call. Free for Windows, no bot joins.',
   email: 'hello@minutama.com',
   /** Windows installer. Override with NEXT_PUBLIC_DOWNLOAD_URL once releases move. */
   downloadUrl:

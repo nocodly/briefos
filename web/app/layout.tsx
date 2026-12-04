@@ -27,14 +27,14 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.name,
   keywords: [
-    'AI meeting notes',
-    'meeting notes app',
+    'live call translation',
+    'real-time translation for Zoom',
+    'translate client calls',
+    'AI notes for freelancers',
     'AI notetaker without bot',
-    'meeting transcription',
-    'Zoom notes',
-    'Google Meet notes',
-    'Teams notes',
-    'meeting minutes AI'
+    'Upwork client call',
+    'English for freelancers',
+    'traducción en vivo llamadas'
   ],
   openGraph: {
     type: 'website',
@@ -48,7 +48,8 @@ export const metadata: Metadata = {
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description
   },
-  alternates: { canonical: '/' }
+  // No site-wide canonical: each page sets its own (a shared one would point every page to /).
+  formatDetection: { telephone: false }
 }
 
 export const viewport: Viewport = {
@@ -59,7 +60,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* The Spanish and Portuguese pages share this layout: set the page language before it paints. */}
+        <script dangerouslySetInnerHTML={{ __html: "(function(p){document.documentElement.lang=p.indexOf('/es')===0?'es':p.indexOf('/pt')===0?'pt':'en'})(location.pathname)" }} />
+      </head>
       <body>
         {children}
         <Hits />
