@@ -401,6 +401,7 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
         <div className="container-x flex flex-col items-center justify-between gap-5 py-8 text-[13.5px] text-t-3 md:flex-row">
           <Logo />
           <div className="flex flex-wrap justify-center gap-x-7 gap-y-2">
+            <Link href={s.footer.glossaryHref} className="hover:text-t-1">{s.footer.glossary}</Link>
             <Link href="/privacy" className="hover:text-t-1">{s.footer.privacy}</Link>
             <Link href="/terms" className="hover:text-t-1">{s.footer.terms}</Link>
             <Link href="/impressum" className="hover:text-t-1">{s.footer.impressum}</Link>

@@ -114,7 +114,7 @@ export const L = {
       ['Real support', 'hello@minutama.com']
     ] as [string, string][],
     faqTitle: 'Questions',
-    footer: { privacy: 'Privacy', terms: 'Terms', impressum: 'Impressum', cancel: 'Verträge hier kündigen', mail: 'Email us', download: 'Download', account: 'Your subscription' }
+    footer: { glossary: 'Client English glossary', glossaryHref: '/glossary', privacy: 'Privacy', terms: 'Terms', impressum: 'Impressum', cancel: 'Verträge hier kündigen', mail: 'Email us', download: 'Download', account: 'Your subscription' }
   },
   es: {
     hero2: {
@@ -224,6 +224,6 @@ export const L = {
       ['Soporte real', 'hello@minutama.com']
     ] as [string, string][],
     faqTitle: 'Preguntas',
-    footer: { privacy: 'Privacidad', terms: 'Términos', impressum: 'Impressum', cancel: 'Verträge hier kündigen', mail: 'Escríbenos', download: 'Descargar', account: 'Tu suscripción' }
+    footer: { glossary: 'Glosario de inglés con clientes', glossaryHref: '/es/glosario', privacy: 'Privacidad', terms: 'Términos', impressum: 'Impressum', cancel: 'Verträge hier kündigen', mail: 'Escríbenos', download: 'Descargar', account: 'Tu suscripción' }
   }
 } as const

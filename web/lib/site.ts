@@ -6,7 +6,7 @@ export const SITE = {
   url: 'https://minutama.com',
   tagline: 'Live translation and AI notes for client calls',
   description:
-    'Understand every client call in your language: live translation for Zoom, Meet and Teams, hints for hard terms and Ask AI when you freeze. Notes and the follow-up email after the call. Free for Windows, no bot joins.',
+    'Understand every client call in your language: live translation for Zoom, Meet and Teams, hard terms explained, Ask AI and notes after the call. Free for Windows.',
   email: 'hello@minutama.com',
   /** Windows installer. Override with NEXT_PUBLIC_DOWNLOAD_URL once releases move. */
   downloadUrl:

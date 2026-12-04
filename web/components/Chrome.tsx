@@ -45,6 +45,7 @@ export function Footer() {
             <Link href="/download" className="block hover:text-ink">Download</Link>
             <Link href="/#pricing" className="block hover:text-ink">Pricing</Link>
             <Link href="/#faq" className="block hover:text-ink">FAQ</Link>
+            <Link href="/glossary" className="block hover:text-ink">Client English glossary</Link>
           </div>
           <div className="space-y-2">
             <div className="font-semibold text-ink">Legal</div>

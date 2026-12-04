@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { SITE } from '@/lib/site'
 import { LANGUAGES } from '@/lib/seo'
+import { TERMS, termLanguages, termPath, type GLang } from '@/lib/glossary'
 
 // Pages for search engines. /freelancers and /es/freelancers are left out:
 // they point to / and /es (same offer). Language versions are linked.
@@ -14,6 +15,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     home('/es'),
     home('/pt/freelancers'),
     { url: abs('/download'), lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    ...[undefined, ...TERMS.map((t) => t.slug)].flatMap((slug) => {
+      const languages = Object.fromEntries(Object.entries(termLanguages(slug)).map(([k, v]) => [k, abs(v)]))
+      return (['en', 'es', 'pt'] as GLang[]).map((l) => ({ url: abs(termPath(l, slug)), lastModified: now, changeFrequency: 'monthly' as const, priority: slug ? 0.7 : 0.6, alternates: { languages } }))
+    }),
     ...['/privacy', '/terms', '/impressum', '/account'].map((p) => ({ url: abs(p), lastModified: now, changeFrequency: 'yearly' as const, priority: 0.2 }))
   ]
 }
