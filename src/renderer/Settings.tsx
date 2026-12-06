@@ -3,7 +3,7 @@ import type { NavigateFn } from './App'
 import { invoke } from './lib/ipc'
 import { detectSystemLanguage } from './lib/systemLanguage'
 import { supabase } from './lib/supabaseClient'
-import { getUsage, type UsageInfo } from './lib/usage'
+import { getUsage, planName, type UsageInfo } from './lib/usage'
 import { HOUR_PACKS, openBillingPortal, openCheckout, PRICES, type Checkout } from './lib/billing'
 import { AGENT_NAMES, detectAgents, type AgentId, type AgentInfo } from './components/Agent'
 import { LanguageFields } from './components/LanguageFields'
@@ -230,7 +230,8 @@ function PlanCard({ usage, onError }: { usage: UsageInfo | null; onError: (m: st
   const [yearly, setYearly] = useState(false)
   if (!usage) return <div className="text-[12px] text-text-3">Loading usage…</div>
 
-  const name = usage.tier === 'max' ? 'Pro Max' : usage.tier === 'pro' ? 'Pro' : 'Free'
+  const name = planName(usage)
+  const onTrial = usage.trialDaysLeft !== null
   const paid = usage.tier !== 'free'
   const pct = Math.min(1, usage.hoursUsed / Math.max(usage.hoursLimit, 0.01))
   const pro: Checkout = yearly ? 'pro_year' : 'pro'
@@ -247,6 +248,11 @@ function PlanCard({ usage, onError }: { usage: UsageInfo | null; onError: (m: st
               ? '60 hours a month, calls up to 5 h, everything in Pro plus Notion and Slack'
               : '15 hours a month, calls up to 3 h, Ask AI, brief, estimate, follow-up email, PDF'}
         </div>
+        {onTrial && (
+          <div className="mt-1 text-[12px] text-amber">
+            Your free Pro trial ends in {usage.trialDaysLeft === 1 ? '1 day' : `${usage.trialDaysLeft} days`}. Then you move to Free (3 hours a month) — no card was taken. Get Pro to keep it.
+          </div>
+        )}
       </div>
 
       <div>
@@ -288,7 +294,7 @@ function PlanCard({ usage, onError }: { usage: UsageInfo | null; onError: (m: st
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            {usage.tier === 'free' && (
+            {(usage.tier === 'free' || onTrial) && (
               <button onClick={() => void go(pro)} className="btn-accent rounded-xl px-4 py-2 text-[13px] font-semibold">
                 <i className="ti ti-crown text-[15px]" /> Pro — {PRICES[pro]} · 15 h a month
               </button>

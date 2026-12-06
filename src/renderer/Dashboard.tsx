@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import type { NavigateFn } from './App'
 import { startMeetingSession, startTestCall, useMeetingSession } from './recording/meetingSession'
 import { invoke } from './lib/ipc'
-import { getUsage, type UsageInfo } from './lib/usage'
+import { getUsage, planName, type UsageInfo } from './lib/usage'
 
 // =============================================================================
 // Dashboard — meeting list + full-text search + Start Recording CTA. Loads via
@@ -334,7 +334,7 @@ function UsageBadge({ usage }: { usage: UsageInfo }) {
       : pct >= 0.8
         ? 'bg-amber-soft text-amber border-amber/20'
         : 'bg-green-soft text-green border-green/20'
-  const name = usage.tier === 'max' ? 'Pro Max' : usage.tier === 'pro' ? 'Pro' : 'Free'
+  const name = planName(usage)
   return (
     <div className={`flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-full border ${tone}`}>
       <i className={`ti ti-${usage.tier === 'free' ? 'gift' : 'crown'} text-[13px]`} />
