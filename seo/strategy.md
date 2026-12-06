@@ -17,7 +17,7 @@ Freelancers who struggle with English on client calls find minutama.com in Googl
 Plus **AI visibility**: clear facts on every page (what it is, price, platform), structured data, llms.txt, being mentioned on trusted sites (directories, Product Hunt, AlternativeTo, Reddit answers by the owner).
 
 ## Languages
-English first (largest), then Spanish (Latin America) and Portuguese (Brazil). Native wording, not literal translation. URLs: `/glossary/x`, `/es/glosario/x`, `/pt/glossario/x`.
+English first (largest), then Spanish (Latin America) and Portuguese (Brazil). Native wording, not literal translation. URLs: `/glossary/x`, `/es/glossary/x`, `/pt/glossary/x`.
 
 ## Cadence
 3 glossary pages a week + 1 use-case or comparison page every 2 weeks. Refresh pages that get impressions but few clicks (better title / description) after 4–6 weeks of data.

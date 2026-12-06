@@ -1,10 +1,11 @@
 import { COPY } from '@/lib/freelancers-i18n'
 import { SITE, PLANS } from '@/lib/site'
+import { LOCALES, LOCALE_CODES, hreflang, type Locale } from '@/lib/locales'
 
 // Search titles, descriptions, language links and structured data (JSON-LD)
 // for the main pages. Titles stay under ~60 characters with " · Minutama".
 
-export type SeoLocale = 'en' | 'es' | 'pt'
+export type SeoLocale = Locale
 
 export const SEO: Record<SeoLocale, { title: string; description: string; path: string; og: string }> = {
   en: {
@@ -31,7 +32,7 @@ export const SEO: Record<SeoLocale, { title: string; description: string; path: 
 }
 
 /** The same page in every language (hreflang). */
-export const LANGUAGES = { en: '/', es: '/es', pt: '/pt/freelancers', 'x-default': '/' }
+export const LANGUAGES = hreflang((l) => LOCALES[l].home)
 
 export const SOCIAL = ['https://www.instagram.com/minutama', 'https://www.tiktok.com/@minutama_agent', 'https://www.youtube.com/@minutama_agent']
 
@@ -56,7 +57,7 @@ export function jsonLd(locale: SeoLocale, faq?: { q: string; a: string }[]) {
       '@id': `${SITE.url}/#site`,
       name: SITE.name,
       url: SITE.url,
-      inLanguage: ['en', 'es', 'pt'],
+      inLanguage: LOCALE_CODES,
       publisher: { '@id': `${SITE.url}/#org` }
     },
     {

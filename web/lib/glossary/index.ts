@@ -1,4 +1,5 @@
 import { SITE } from '@/lib/site'
+import { LOCALES, LOCALE_CODES, hreflang } from '@/lib/locales'
 import type { GLang, GlossaryTerm } from './types'
 import { eta } from './terms/eta'
 import { net30 } from './terms/net-30'
@@ -9,19 +10,14 @@ export type { GLang, GlossaryTerm } from './types'
 /** All published terms. Add a new term: write ./terms/<slug>.ts and list it here. */
 export const TERMS: GlossaryTerm[] = [net30, eta, scopeCreep]
 
-export const BASE: Record<GLang, string> = { en: '/glossary', es: '/es/glosario', pt: '/pt/glossario' }
+export const BASE = Object.fromEntries(LOCALE_CODES.map((l) => [l, `${LOCALES[l].prefix}/glossary`])) as Record<GLang, string>
 
 export const termPath = (lang: GLang, slug?: string) => (slug ? `${BASE[lang]}/${slug}` : BASE[lang])
 export const termBySlug = (slug: string) => TERMS.find((t) => t.slug === slug)
 export const absolute = (path: string) => SITE.url + path
 
 /** Page language links (hreflang) for a term, or for the index when no slug. */
-export const termLanguages = (slug?: string) => ({
-  en: termPath('en', slug),
-  es: termPath('es', slug),
-  pt: termPath('pt', slug),
-  'x-default': termPath('en', slug)
-})
+export const termLanguages = (slug?: string) => hreflang((l) => termPath(l, slug))
 
 export const UI: Record<GLang, Record<string, string>> = {
   en: {
@@ -107,4 +103,4 @@ export const UI: Record<GLang, Record<string, string>> = {
   }
 }
 
-export const HOME: Record<GLang, string> = { en: '/', es: '/es', pt: '/pt/freelancers' }
+export const HOME = Object.fromEntries(LOCALE_CODES.map((l) => [l, LOCALES[l].home])) as Record<GLang, string>

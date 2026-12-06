@@ -2,13 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Footer, Nav, WindowsIcon } from '@/components/Chrome'
+import { LOCALES } from '@/lib/locales'
 import { BASE, HOME, TERMS, UI, absolute, termBySlug, termLanguages, termPath, type GLang, type GlossaryTerm } from '@/lib/glossary'
 import { JsonLd } from '@/lib/seo'
 import { SITE } from '@/lib/site'
 
 // Client English glossary pages (index + one page per term), in en / es / pt.
 
-const OG_LOCALE: Record<GLang, string> = { en: 'en_US', es: 'es_ES', pt: 'pt_BR' }
+const OG_LOCALE = (l: GLang) => LOCALES[l].og
 
 export function termMetadata(lang: GLang, slug: string): Metadata {
   const t = termBySlug(slug)
@@ -18,7 +19,7 @@ export function termMetadata(lang: GLang, slug: string): Metadata {
     title: x.title,
     description: x.description,
     alternates: { canonical: termPath(lang, slug), languages: termLanguages(slug) },
-    openGraph: { title: x.title, description: x.description, locale: OG_LOCALE[lang], url: termPath(lang, slug), type: 'article' },
+    openGraph: { title: x.title, description: x.description, locale: OG_LOCALE(lang), url: termPath(lang, slug), type: 'article' },
     twitter: { title: x.title, description: x.description }
   }
 }
@@ -30,7 +31,7 @@ export function indexMetadata(lang: GLang): Metadata {
     title,
     description: u.glossaryDesc,
     alternates: { canonical: termPath(lang), languages: termLanguages() },
-    openGraph: { title, description: u.glossaryDesc, locale: OG_LOCALE[lang], url: termPath(lang) }
+    openGraph: { title, description: u.glossaryDesc, locale: OG_LOCALE(lang), url: termPath(lang) }
   }
 }
 

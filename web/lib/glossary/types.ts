@@ -1,9 +1,9 @@
 // Client English glossary: one entry per word or phrase clients use on calls.
 // Each entry is written natively in three languages. Pages:
-//   /glossary/<slug>   /es/glosario/<slug>   /pt/glossario/<slug>
+//   /glossary/<slug>   /es/glossary/<slug>   /pt/glossary/<slug>  (see lib/locales.ts)
 // The SEO agent adds entries (one file per term in ./terms, listed in ./index.ts).
 
-export type GLang = 'en' | 'es' | 'pt'
+export type GLang = import('@/lib/locales').Locale
 
 export interface TermText {
   /** Search title without the brand, ≤ 52 characters. e.g. "What does net 30 mean? Meaning and examples" */

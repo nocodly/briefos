@@ -224,6 +224,6 @@ export const L = {
       ['Soporte real', 'hello@minutama.com']
     ] as [string, string][],
     faqTitle: 'Preguntas',
-    footer: { glossary: 'Glosario de inglés con clientes', glossaryHref: '/es/glosario', privacy: 'Privacidad', terms: 'Términos', impressum: 'Impressum', cancel: 'Verträge hier kündigen', mail: 'Escríbenos', download: 'Descargar', account: 'Tu suscripción' }
+    footer: { glossary: 'Glosario de inglés con clientes', glossaryHref: '/es/glossary', privacy: 'Privacidad', terms: 'Términos', impressum: 'Impressum', cancel: 'Verträge hier kündigen', mail: 'Escríbenos', download: 'Descargar', account: 'Tu suscripción' }
   }
 } as const

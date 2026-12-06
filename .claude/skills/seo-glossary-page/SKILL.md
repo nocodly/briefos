@@ -36,7 +36,7 @@ cd web && npx tsc --noEmit && npx next build
 npx next start -p 3019   (in the background)
 cd .. && node scripts/seo-audit.mjs http://localhost:3019
 ```
-No errors; fix title/description length warnings for the new pages. Open `/glossary/<slug>`, `/es/glosario/<slug>`, `/pt/glossario/<slug>` once. Stop the server.
+No errors; fix title/description length warnings for the new pages. Open `/glossary/<slug>`, `/es/glossary/<slug>`, `/pt/glossary/<slug>` once. Stop the server.
 
 ## 5. Record
 Update `seo/backlog.md` (move to Done with the date), `seo/keywords.md` (status "page written"), `seo/log.md`. Commit locally: `SEO glossary: <term> (EN/ES/PT)`. Do not push.

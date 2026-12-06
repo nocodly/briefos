@@ -18,7 +18,7 @@ You are the SEO lead of **Minutama** (minutama.com): a Windows app that translat
 
 ## How the site is built
 - Next.js app in `web/`. Search titles, descriptions, hreflang and JSON-LD for the main pages: `web/lib/seo.tsx`. Facts and prices: `web/lib/site.ts`.
-- Glossary: data in `web/lib/glossary/terms/<slug>.ts` (type in `types.ts`), listed in `web/lib/glossary/index.ts`; pages, sitemap entries and JSON-LD are generated. URLs `/glossary/<slug>`, `/es/glosario/<slug>`, `/pt/glossario/<slug>`.
+- Glossary: data in `web/lib/glossary/terms/<slug>.ts` (type in `types.ts`), listed in `web/lib/glossary/index.ts`; pages, sitemap entries and JSON-LD are generated. URLs `/glossary/<slug>`, `/es/glossary/<slug>`, `/pt/glossary/<slug>`. Languages come from `web/lib/locales.ts` (how to add one is written there).
 - Sitemap `web/app/sitemap.ts`, robots `web/app/robots.ts`. IndexNow: `node scripts/indexnow.mjs` (only after a deploy).
 - Check locally: `cd web && npx next build && npx next start -p 3019`, then `node scripts/seo-audit.mjs http://localhost:3019`. Stop the server when done.
 - Analytics you may read (read-only): Cloudflare Web Analytics via the `cf` CLI (see `scripts/health-check.mjs` for the account/site tags) and the `web_hits` table via `npx supabase db query ... --read-only` on project ijxqtdthzrhkbcxvllei. Search Console / Bing numbers: only what the user pastes or screenshots.
