@@ -12,7 +12,7 @@ export const SHORT_LINKS: Record<string, string> = {
   li: 'linkedin'
 }
 
-const KNOWN = ['instagram', 'tiktok', 'youtube', 'facebook', 'linkedin', 'reddit', 'google', 'ai', 'microsoft']
+const KNOWN = ['instagram', 'tiktok', 'youtube', 'facebook', 'linkedin', 'reddit', 'threads', 'google', 'ai', 'microsoft']
 const HOSTS: [RegExp, string][] = [
   [/(^|\.)instagram\.com$/, 'instagram'],
   [/(^|\.)tiktok\.com$/, 'tiktok'],
@@ -20,6 +20,7 @@ const HOSTS: [RegExp, string][] = [
   [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, 'facebook'],
   [/(^|\.)(linkedin\.com|lnkd\.in)$/, 'linkedin'],
   [/(^|\.)(reddit\.com|redd\.it)$/, 'reddit'],
+  [/(^|\.)threads\.(com|net)$/, 'threads'],
   [/(^|\.)(chatgpt\.com|openai\.com|claude\.ai|perplexity\.ai|gemini\.google\.com)$/, 'ai'],
   [/(^|\.)google\.[a-z.]+$/, 'google'],
   [/(^|\.)(bing\.com|microsoft\.com)$/, 'microsoft']
