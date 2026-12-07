@@ -7,12 +7,12 @@ Pattern: "what does X mean", "X meaning", "X meaning in business", "qué signifi
 
 | Term | Priority | Status |
 |---|---|---|
-| net 30 | high | page written |
-| ETA | high | page written |
-| scope creep | high | page written |
-| ballpark (figure) | high | backlog |
-| bandwidth (do you have the bandwidth) | high | backlog |
-| circle back | high | backlog |
+| net 30 | high | page written (live) |
+| ETA | high | page written (live) |
+| scope creep | high | page written (live) |
+| ballpark (figure) | high | page written 2026-12-07 (waiting «Публікуй») |
+| bandwidth (do you have the bandwidth) | high | page written 2026-12-07 (waiting «Публікуй») |
+| circle back | high | page written 2026-12-07 (waiting «Публікуй») |
 | touch base | medium | backlog |
 | deliverables | high | backlog |
 | retainer | high | backlog |
