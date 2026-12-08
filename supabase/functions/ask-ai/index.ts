@@ -53,7 +53,7 @@ serve(async (req) => {
     .slice(-8)
     .map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text).slice(0, 1500) }))
   const native = String(body.nativeLanguage ?? '').trim().slice(0, 40) || null
-  const context = String(body.context ?? '').slice(0, 4000)
+  const context = String(body.context ?? '').slice(0, 10_000)
 
   if (!auth.limits.proFeatures) {
     throw new ApiError(402, 'pro_required', 'Ask AI during calls is part of Pro. Upgrade in Settings → Plan.')

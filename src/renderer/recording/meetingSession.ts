@@ -1415,7 +1415,7 @@ export async function startMeeting_(templateId?: string, opts: { context?: strin
   hintsEnabled = (await setting<boolean>('replyHints', true)) !== false
   answerHints = (await setting<boolean>('answerHints', false)) === true
   nativeLanguage = (await setting<string>('nativeLanguage', '')) || ''
-  aboutMe = String((await setting<string>('aboutMe', '')) || '').slice(0, 2000)
+  aboutMe = String((await setting<string>('aboutMe', '')) || '').slice(0, 3500)
   clientLanguage = String((await setting<string>('clientLanguage', 'en')) || 'en')
   myCallLanguage = String((await setting<string>('myCallLanguage', '')) || '')
   pendingHeardAt = null

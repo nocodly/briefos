@@ -1,4 +1,5 @@
 import { readCard, type Line } from '../_shared/question-card.ts'
+import { makeFacts } from '../_shared/profile-facts.ts'
 
 // =============================================================================
 // POST /card-eval — test the question card on a saved transcript, without a
@@ -22,6 +23,7 @@ Deno.serve(async (req) => {
   if (!same(req.headers.get('x-ops-key') ?? '', Deno.env.get('OPS_AGENT_KEY') ?? '')) return reply({ error: 'unauthorized' }, 401)
   try {
     const body = await req.json()
+    if (body.action === 'facts') return reply({ facts: await makeFacts(String(body.profile ?? '').slice(0, 30_000)) })
     const lines: Line[] = Array.isArray(body.transcript) ? body.transcript.slice(-60) : []
     return reply(
       await readCard({

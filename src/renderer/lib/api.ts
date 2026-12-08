@@ -163,6 +163,11 @@ export interface QuestionCardResult {
   aiMs?: number
 }
 
+/** Turn the full "About you" profile into the short fact sheet the cards use. */
+export function profileFacts(profile: string): Promise<{ facts: string }> {
+  return call<{ facts: string }>('profile-facts', JSON.stringify({ profile }), true)
+}
+
 /** Live question card for the latest question from the client. */
 export function suggestReply(input: {
   meetingId: string

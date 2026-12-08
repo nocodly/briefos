@@ -58,7 +58,13 @@ export interface AppSettings {
   /** Question cards also suggest what to mention (opt-in). */
   answerHints: boolean
   /** Who the user is: services, stack, rates — background for every call. */
+  /** Facts the cards use (made from profile on the About you page, editable). */
   aboutMe: string
+  /** Everything the user wrote on the About you page, by section. Stays on this computer. */
+  profile: Record<string, string>
+  /** When the facts were last made from the profile (ms), and from which profile text (hash). */
+  profileFactsAt: number
+  profileFactsFrom: string
   /** Private iCal link of the user's calendar (read on this computer only). */
   calendarIcsUrl: string
 }
@@ -100,6 +106,9 @@ const DEFAULTS: AppSettings = {
   capsuleSizeSmall: null,
   answerHints: false,
   aboutMe: '',
+  profile: {},
+  profileFactsAt: 0,
+  profileFactsFrom: '',
   calendarIcsUrl: ''
 }
 

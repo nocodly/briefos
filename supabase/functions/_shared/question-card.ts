@@ -92,7 +92,7 @@ export async function readCard(input: CardInput): Promise<Record<string, unknown
     .join('\n')
     .slice(-MAX_CHARS)
   const notes = String(input.notes ?? '').slice(0, 3_000)
-  const context = String(input.context ?? '').slice(0, 4_000)
+  const context = String(input.context ?? '').slice(0, 10_000)
 
   const t0 = Date.now()
   const res = await fetch('https://api.openai.com/v1/chat/completions', {

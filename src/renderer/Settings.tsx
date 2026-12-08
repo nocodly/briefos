@@ -172,7 +172,19 @@ export default function Settings({ navigate }: { navigate: NavigateFn }) {
         </Panel>
 
         <Panel title="During calls" icon="sparkles" desc="What the capsule shows while you talk.">
-          <AboutMe value={s.aboutMe} onSave={(v) => set('aboutMe', v)} />
+          <button
+            onClick={() => navigate('profile')}
+            className="flex w-full items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-left transition-all hover:bg-bg-2"
+          >
+            <i className="ti ti-id-badge-2 text-[17px] text-accent" />
+            <span className="flex-1">
+              <span className="block text-[12.5px] font-medium text-text">About you</span>
+              <span className="block text-[11px] text-text-3">
+                {s.aboutMe ? 'Your profile and the facts cards use for “what to say”' : 'Add your CV, projects and numbers — cards use them for “what to say”'}
+              </span>
+            </span>
+            <i className="ti ti-chevron-right text-[14px] text-text-4" />
+          </button>
           <Toggle label="Offer to take notes when a call starts" value={s.detectCalls} onSave={(v) => set('detectCalls', v)} />
           <Toggle label="Show a card when the client asks a question" value={s.replyHints} onSave={(v) => set('replyHints', v)} />
           <Toggle
@@ -714,28 +726,6 @@ export function Toggle({
           }`}
         />
       </button>
-    </div>
-  )
-}
-
-function AboutMe({ value, onSave }: { value: string; onSave: (v: string) => void }) {
-  const [text, setText] = useState(value)
-  useEffect(() => setText(value), [value])
-  return (
-    <div>
-      <label className="mb-1.5 block text-[12px] font-medium text-text">About you (used on every call)</label>
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => text !== value && onSave(text.slice(0, 2000))}
-        rows={3}
-        placeholder="e.g. Full-stack developer: Next.js, Node, AWS, Stripe. Rate $45/h. Main project: invoicing app, 2,000 users, 50k requests/day. Before: team lead, 5 people."
-        className="w-full resize-y rounded-xl border border-border bg-white/[.06] px-3 py-2.5 text-[12.5px] leading-snug text-text placeholder:text-text-4 focus:border-accent focus:outline-none"
-      />
-      <p className="mt-1 text-[11px] text-text-3">
-        Write your real facts with numbers (projects, users, results). Cards use them for “what to say” — and never invent
-        others.
-      </p>
     </div>
   )
 }

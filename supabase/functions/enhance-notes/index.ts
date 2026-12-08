@@ -163,7 +163,7 @@ serve(async (req) => {
   const templateId = String(body.templateId ?? 'general')
   const userNotes = String(body.userNotes ?? '').slice(0, MAX_NOTES_CHARS)
   const transcript = Array.isArray(body.transcript) ? body.transcript : []
-  const context = String(body.context ?? '').slice(0, 6_000)
+  const context = String(body.context ?? '').slice(0, 10_000)
 
   if (!meetingId) throw new ApiError(400, 'bad_request', 'meetingId is required.')
 

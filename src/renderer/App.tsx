@@ -7,6 +7,7 @@ import Settings from './Settings'
 import Tasks from './Tasks'
 import AgentPage from './AgentPage'
 import Integrations from './Integrations'
+import Profile from './Profile'
 import ImportPage from './ImportPage'
 import Onboarding from './Onboarding'
 import Processing from './Processing'
@@ -27,6 +28,7 @@ export type Page =
   | 'period'
   | 'agent'
   | 'integrations'
+  | 'profile'
   | 'import'
   | 'settings'
   | 'feedback'
@@ -261,6 +263,7 @@ export default function App() {
         {page === 'period' && <PeriodReport />}
         {page === 'agent' && <AgentPage />}
         {page === 'integrations' && <Integrations navigate={navigate} />}
+        {page === 'profile' && <Profile navigate={navigate} />}
         {page === 'import' && <ImportPage navigate={navigate} />}
         {page === 'settings' && <Settings navigate={navigate} />}
         {page === 'feedback' && <FeedbackPage />}
@@ -354,7 +357,7 @@ function Sidebar({
         <NavItem
           icon="settings"
           label="Settings"
-          active={page === 'settings' || page === 'agent' || page === 'integrations' || page === 'period'}
+          active={page === 'settings' || page === 'agent' || page === 'integrations' || page === 'period' || page === 'profile'}
           onClick={() => navigate('settings')}
         />
         <NavItem
