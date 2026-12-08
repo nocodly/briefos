@@ -407,10 +407,10 @@ const QUESTION_WORDS =
 
 /** Requests without a question mark: "So tell me about…", "Just remind me where you are…". */
 const REQUEST_PHRASES =
-  /(tell me|talk (to )?me|walk me|remind me|take me through|explain|describe|give me|share (a bit|more|with)|go through|how about|расскажи|розкажи|поясни|опиши|erzähl|erklär)/i
+  /b(tell me|talk (to )?me|walk me|remind me|take me through|explain|describe|give me|share (a bit|more|with)|go through|how about|расскажи|розкажи|поясни|опиши|erzähl|erklär)/i
 /** They doubt you — worth a card even without a question ("I'm not hearing that from you"). */
 const DOUBT_PHRASES =
-  /(not hearing|my concern|i'?m concerned|concern is|not (quite )?right (for|this)|not convinced|not sure (you|if you|that you)|doesn'?t (sound|seem) like|not (really )?what (we|they)'?re looking)/i
+  /b(not hearing|my concern|i'?m concerned|concern is|not (quite )?right (for|this)|not convinced|not sure (you|if you|that you)|doesn'?t (sound|seem) like|not (really )?what (we|they)'?re looking)/i
 /** Small words people start a sentence with before the real question. */
 const LEAD_IN = /^((so|and|but|okay|ok|well|yeah|yes|right|alright|now|then|just|um+|uh+|sure|great|fantastic)[,\s]+)+/i
 
