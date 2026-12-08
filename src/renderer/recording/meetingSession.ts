@@ -405,11 +405,20 @@ async function getSystemAudio(): Promise<{ audio: MediaStream; capture: MediaStr
 const QUESTION_WORDS =
   /^(what|how|when|where|why|who|which|can|could|would|will|do|does|did|are|is|should|have|has|як|що|коли|де|чому|хто|чи|скільки|який|яка|які|можете|можна|как|что|когда|где|почему|кто|сколько|какой|можете|можно|wie|was|wann|wo|warum|wer|können|kannst|haben|ist|sind)\b/i
 
+/** Requests without a question mark: "So tell me about…", "Just remind me where you are…". */
+const REQUEST_PHRASES =
+  /(tell me|talk (to )?me|walk me|remind me|take me through|explain|describe|give me|share (a bit|more|with)|go through|how about|расскажи|розкажи|поясни|опиши|erzähl|erklär)/i
+/** They doubt you — worth a card even without a question ("I'm not hearing that from you"). */
+const DOUBT_PHRASES =
+  /(not hearing|my concern|i'?m concerned|concern is|not (quite )?right (for|this)|not convinced|not sure (you|if you|that you)|doesn'?t (sound|seem) like|not (really )?what (we|they)'?re looking)/i
+/** Small words people start a sentence with before the real question. */
+const LEAD_IN = /^((so|and|but|okay|ok|well|yeah|yes|right|alright|now|then|just|um+|uh+|sure|great|fantastic)[,\s]+)+/i
+
 function looksLikeQuestion(text: string): boolean {
   const t = text.trim()
-  if (t.includes('?')) return true
+  if (t.includes('?') || REQUEST_PHRASES.test(t) || DOUBT_PHRASES.test(t)) return true
   // Check each sentence start — transcripts often drop the question mark.
-  return t.split(/[.!]\s+/).some((sentence) => QUESTION_WORDS.test(sentence.trim()))
+  return t.split(/[.!]\s+/).some((sentence) => QUESTION_WORDS.test(sentence.trim().replace(LEAD_IN, '')))
 }
 
 let hintsEnabled = true
