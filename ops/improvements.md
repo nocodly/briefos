@@ -4,7 +4,7 @@ Status: **proposed** (waiting for the owner) · **approved** (do it) · **done**
 
 ## Open
 
-- **[proposed, sent to Telegram 2026-12-08] Count app launches before sign-in (anonymous counter)** — like web-hit: first_launch / sign-in screen shown / signed in, no personal data. Evidence: web_hits 2026-12-01…08: 11 downloads (desktop 9, phone 2), 0 new accounts (total 2); `app_events` are written only after sign-in (`supabase/functions/track/index.ts:27`). Effort: M (function + app release). Effect: see whether the drop is install, first launch or sign-in.
+- **[built 2026-12-08, approved in chat; waits for «Публікуй»] Count app launches before sign-in (anonymous counter)** — like web-hit: first_launch / sign-in screen shown / signed in, no personal data. Evidence: web_hits 2026-12-01…08: 11 downloads (desktop 9, phone 2), 0 new accounts (total 2); `app_events` are written only after sign-in (`supabase/functions/track/index.ts:27`). Effort: M (function + app release). Effect: see whether the drop is install, first launch or sign-in.
 - **[proposed] "How did you hear about us?" after sign-up in the app** — one question with choices (Instagram, TikTok, YouTube, Google, ChatGPT/AI, friend, other). Why: links in social bios lose the source; we can't see which channel brings users. Effort: S–M (needs an app release). Effect: know which channel to invest in.
 - **[proposed] Email on trial day 6** — "Your Pro trial ends tomorrow" with what they used. Why: standard step that converts trials. Effort: M (Resend + cron). Needs consent text check (transactional, about their account).
 - **[proposed] Impressum title** — longer title/description for /impressum (SEO audit warning). Effort: S.

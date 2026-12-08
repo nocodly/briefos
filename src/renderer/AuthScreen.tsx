@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from './lib/supabaseClient'
 import { subscribe, invoke } from './lib/ipc'
 import { LogoMark } from './components/Logo'
+import { appHit } from './lib/appHit'
 
 // =============================================================================
 // AuthScreen — Login / Register with email+password or Google OAuth.
@@ -85,6 +86,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
         const isNew = isNewUser(user?.created_at)
         onAuthSuccess(isNew)
       } catch (err) {
+        void appHit('auth_error')
         setError((err as Error).message)
       } finally {
         setGoogleLoading(false)
@@ -111,6 +113,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
     }
 
     setLoading(true)
+    void appHit(tab === 'register' ? 'register_try' : 'login_try')
     try {
       if (tab === 'register') {
         const { data, error: err } = await supabase.auth.signUp({ email, password })
@@ -118,6 +121,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
         if (data.session) {
           onAuthSuccess(true)
         } else {
+          void appHit('confirm_email')
           setError('Check your email to confirm your account, then log in.')
         }
       } else {
@@ -127,6 +131,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
         onAuthSuccess(isNew)
       }
     } catch (err) {
+      void appHit('auth_error')
       setError((err as Error).message)
     } finally {
       setLoading(false)
@@ -172,6 +177,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
   const handleGoogle = async () => {
     setError('')
     setGoogleLoading(true)
+    void appHit('google_try')
     try {
       // Get the OAuth URL without opening anything yet.
       const { data, error: err } = await supabase.auth.signInWithOAuth({
@@ -188,6 +194,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
       await invoke('auth:openOAuthWindow', data.url)
       // Loading stays true until auth:deeplink arrives (see useEffect above).
     } catch (err) {
+      void appHit('auth_error')
       setError((err as Error).message)
       setGoogleLoading(false)
     }

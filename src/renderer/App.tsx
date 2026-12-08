@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { track } from './lib/track'
+import { appHit, markAllAppHits } from './lib/appHit'
 import Dashboard from './Dashboard'
 import MeetingView from './MeetingView'
 import PeriodReport from './PeriodReport'
@@ -74,9 +75,13 @@ export default function App() {
         const { data: { session } } = await supabase.auth.getSession()
 
         if (!session) {
+          // New installation (never finished setup here): count the first launch once.
+          if (!(await invoke<boolean>('settings:get', 'onboardingComplete').catch(() => false))) void appHit('first_launch')
           setStage('auth')
           return
         }
+        // Already signed in (an update, not a new install): never count these steps.
+        void markAllAppHits()
 
         // Fetch profile to sync plan with electron-store.
         const profile = await getProfile(session.user.id)
@@ -225,6 +230,7 @@ export default function App() {
 
   // ── Auth callbacks ──────────────────────────────────────────────────────────
   const handleAuthSuccess = useCallback(async (isNew: boolean) => {
+    void appHit('signed_in')
     if (isNew) track('signup')
     if (isNew) {
       setStage('onboarding')

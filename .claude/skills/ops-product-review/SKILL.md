@@ -10,6 +10,8 @@ Goal: more of the right visitors download Minutama, start a call, and later pay.
 ## 1. Numbers first (read-only)
 - Funnel last 7 days from `web_hits`: visit → pricing (saw prices) → try_call → send_link (phones) → download, by source and device.
   `select event, source, device, sum(n) n from public.web_hits where day > (now() at time zone 'Europe/Berlin')::date - 7 group by 1,2,3 order by 1, n desc`
+- Install funnel last 7 days from `app_hits` (anonymous, once per installation): download (web_hits) → first_launch → register_try / login_try / google_try → confirm_email → signed_in, plus auth_error. Country DE is mostly the owner.
+  `select event, country, sum(n) n from public.app_hits where day > (now() at time zone 'Europe/Berlin')::date - 7 group by 1,2 order by 1, n desc`
 - App funnel last 7 days from `app_events`: signup → meeting_started → notes_ready → checkout_opened (see `supabase/queries/funnel.sql`).
 - Paying users and trial users: `select plan, (pro_trial_until is not null) trial, count(*) from profiles group by 1,2`.
 - Write the biggest drop-off in one sentence. With tiny numbers (< 30 visits a week), say the data is too small and review qualitatively.

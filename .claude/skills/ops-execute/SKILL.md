@@ -30,7 +30,7 @@ For each, oldest first:
 2. Checks again (step 4 list for the parts it touches). Fail → `failed` with the reason.
 3. Publish only this branch:
    - `git push origin <branch>:minutama/stage-0-security` (fast-forward only; never force).
-   - Changed `supabase/functions/<fn>/` → `npx supabase functions deploy <fn> --remote=ijxqtdthzrhkbcxvllei --yes` (+ `--no-verify-jwt` for stripe-webhook, web-hit, send-link, ops-bot).
+   - Changed `supabase/functions/<fn>/` → `npx supabase functions deploy <fn> --remote=ijxqtdthzrhkbcxvllei --yes` (+ `--no-verify-jwt` for stripe-webhook, web-hit, app-hit, send-link, ops-bot).
    - New file in `supabase/migrations/` → check it is safe to run twice (if not exists / on conflict), then `npx supabase db query -f <file> --remote=ijxqtdthzrhkbcxvllei --yes`.
    - Changed `src/` (Windows app) → it reaches users only with a new app release: say so in the result; don't build or upload a release.
    - Website: wait ~4 minutes, then `node scripts/health-check.mjs`; open the changed page on https://minutama.com and confirm the change is there.

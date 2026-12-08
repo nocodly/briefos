@@ -11,6 +11,7 @@ Repo: `C:\Users\Admin\Desktop\ВСЯ РОБОТА САША\BriefOS-project\brief
 - `node scripts/health-check.mjs` → note every ✗ and ⚠.
 - Social posts: IndiePost `list_posts` from 24 h ago to 3 days ahead — only report failures or unexpected scheduled posts (reel production is stopped since 2026-12-04; don't propose reels).
 - Visits yesterday: Cloudflare (by referrer and device) + `web_hits` counter (visits, pricing, try_call, send_link, download by source). Germany is mostly the owner; US Facebook pairs are crawlers.
+- Installs yesterday from `app_hits` (first_launch → sign-in tries → confirm_email → signed_in, auth_error; by country). Compare with downloads: where do people stop?
 - New users and paying users (the health check prints them); app errors in the last 24 h:
   `select app_version, props->>'where' w, props->>'message' m, count(*) from app_events where name='error' and created_at > now() - interval '1 day' group by 1,2,3 order by 4 desc limit 20`
 

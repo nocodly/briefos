@@ -19,7 +19,7 @@ You look after **Minutama** every day: a Windows app that translates client call
 
 ## Tools you can use (read-only unless noted)
 - `node scripts/health-check.mjs` (site, short links, update feed, all server functions, Stripe webhook/portal, database counts, email DNS) and `node scripts/seo-audit.mjs`.
-- Database: `npx supabase db query "<select…>" --remote=ijxqtdthzrhkbcxvllei --read-only -o json --yes` — only SELECTs. Tables: profiles, app_events (name, props, app_version), web_hits (day, source, event, device, n), feedback.
+- Database: `npx supabase db query "<select…>" --remote=ijxqtdthzrhkbcxvllei --read-only -o json --yes` — only SELECTs. Tables: profiles, app_events (name, props, app_version), web_hits (day, source, event, device, n), app_hits (day, event, country, version, n — steps before sign-in, once per install), feedback.
 - Cloudflare visits: `cf analytics sql get --query "… FROM events.rumPageloadEvents WHERE accountTag='e2d0c121e1b2754ad2a706796b1770ab' AND siteTag='96be2b15fee54ddfad4996fbf84e4262' AND bot=0 …"` (also events.rumWebvitalsEvents for speed).
 - Social posts: IndiePost MCP `list_posts` (read only).
 - A local website build: `cd web && npx next build && npx next start -p 3019` (stop it after).

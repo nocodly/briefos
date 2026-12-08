@@ -67,6 +67,8 @@ export interface AppSettings {
   profileFactsFrom: string
   /** Private iCal link of the user's calendar (read on this computer only). */
   calendarIcsUrl: string
+  /** Steps before sign-in already counted for this installation (see lib/appHit). */
+  installHits: string[]
 }
 
 const DEFAULTS: AppSettings = {
@@ -109,7 +111,8 @@ const DEFAULTS: AppSettings = {
   profile: {},
   profileFactsAt: 0,
   profileFactsFrom: '',
-  calendarIcsUrl: ''
+  calendarIcsUrl: '',
+  installHits: []
 }
 
 // encryptionKey obfuscates the on-disk JSON (electron-store uses AES-256-CBC).
