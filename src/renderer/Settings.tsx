@@ -176,7 +176,7 @@ export default function Settings({ navigate }: { navigate: NavigateFn }) {
           <Toggle label="Offer to take notes when a call starts" value={s.detectCalls} onSave={(v) => set('detectCalls', v)} />
           <Toggle label="Show a card when the client asks a question" value={s.replyHints} onSave={(v) => set('replyHints', v)} />
           <Toggle
-            label="Cards also suggest what to mention (off — you answer in your own words)"
+            label="Cards also suggest what to say (2–3 points from “About you”)"
             value={s.answerHints}
             onSave={(v) => set('answerHints', v)}
           />
@@ -729,10 +729,13 @@ function AboutMe({ value, onSave }: { value: string; onSave: (v: string) => void
         onChange={(e) => setText(e.target.value)}
         onBlur={() => text !== value && onSave(text.slice(0, 2000))}
         rows={3}
-        placeholder="e.g. Full-stack developer: Next.js, Node, AWS (Lambda, API Gateway), Stripe. Rate $45/h."
+        placeholder="e.g. Full-stack developer: Next.js, Node, AWS, Stripe. Rate $45/h. Main project: invoicing app, 2,000 users, 50k requests/day. Before: team lead, 5 people."
         className="w-full resize-y rounded-xl border border-border bg-white/[.06] px-3 py-2.5 text-[12.5px] leading-snug text-text placeholder:text-text-4 focus:border-accent focus:outline-none"
       />
-      <p className="mt-1 text-[11px] text-text-3">Helps Minutama get your terms right and write a realistic estimate.</p>
+      <p className="mt-1 text-[11px] text-text-3">
+        Write your real facts with numbers (projects, users, results). Cards use them for “what to say” — and never invent
+        others.
+      </p>
     </div>
   )
 }

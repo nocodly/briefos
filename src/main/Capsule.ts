@@ -18,6 +18,16 @@ import { getSetting, setSetting } from './store'
 export interface ReplyHint {
   id: string
   question: string
+  /** 'concern': they sound doubtful about you (no question). */
+  kind?: 'question' | 'concern'
+  /** What they really ask / want to hear, in your language. */
+  gist?: string | null
+  wants?: string | null
+  parts?: string[]
+  /** A question to ask back, in the call's language. */
+  clarify?: string | null
+  concern?: string | null
+  concernFix?: string | null
   /** Points to mention ('' when "Suggest what to answer" is off). */
   answer: string
   translation?: string | null

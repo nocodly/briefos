@@ -144,6 +144,17 @@ export const TEMPLATE_OPTIONS: { id: string; name: string; pro: boolean }[] = [
 
 export interface QuestionCardResult {
   question: string | null
+  /** What they really ask, a few words in your language. */
+  gist?: string | null
+  /** What they want to hear (e.g. "concrete numbers"). */
+  wants?: string | null
+  /** The parts of a many-part question, in order. */
+  parts?: string[]
+  /** A question to ask back, in the call's language. */
+  clarify?: string | null
+  /** They sound doubtful about you — and what to say now. */
+  concern?: string | null
+  concernFix?: string | null
   translation?: string | null
   term?: string | null
   termExplanation?: string | null

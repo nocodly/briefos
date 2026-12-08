@@ -638,11 +638,19 @@ export function registerIpcHandlers(): void {
   })
   handle('capsule:hint', async (_e, hint: ReplyHint) => {
     if (!hint || typeof hint.question !== 'string') throw new Error('Bad hint')
+    const parts = Array.isArray(hint.parts) ? hint.parts.filter((x): x is string => typeof x === 'string').slice(0, 4).map((x) => x.slice(0, 90)) : []
     const str = (v: unknown, n: number) => (typeof v === 'string' && v ? v.slice(0, n) : null)
     const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
     showHint({
       id: String(hint.id),
+      kind: hint.kind === 'concern' ? 'concern' : 'question',
       question: hint.question.slice(0, 300),
+      gist: str(hint.gist, 160),
+      wants: str(hint.wants, 120),
+      parts,
+      clarify: str(hint.clarify, 200),
+      concern: str(hint.concern, 160),
+      concernFix: str(hint.concernFix, 160),
       answer: String(hint.answer ?? '').slice(0, 600),
       translation: str(hint.translation, 400),
       term: str(hint.term, 60),

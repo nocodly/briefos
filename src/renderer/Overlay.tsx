@@ -16,6 +16,16 @@ import { LogoMark } from './components/Logo'
 interface ReplyHint {
   id: string
   question: string
+  /** 'concern': they sound doubtful about you (no question). */
+  kind?: 'question' | 'concern'
+  /** What they really ask / want to hear, in your language. */
+  gist?: string | null
+  wants?: string | null
+  parts?: string[]
+  /** A question to ask back, in the call's language. */
+  clarify?: string | null
+  concern?: string | null
+  concernFix?: string | null
   answer: string
   translation?: string | null
   term?: string | null
@@ -255,6 +265,8 @@ function AgentPanel({
   // dates and agents are handled after the call, in the meeting notes.
   return (
     <div className="relative flex flex-col gap-2 border-t border-white/[.07] px-2.5 pb-2.5 pt-2" style={noDrag}>
+      {/* With live captions the card sits on top, short (the exact words are in the captions). */}
+      {hint && live && live.status !== 'off' && <QuestionCardView hint={hint} compact />}
       {/* Same tree whether the chat is open or not, so the captions never re-mount (and re-type). */}
       <div className={large ? 'flex gap-2' : 'flex flex-col gap-2'}>
         {live && live.status !== 'off' && (
@@ -264,7 +276,6 @@ function AgentPanel({
         )}
         {ask && <AskPanel ask={ask} large={large && Boolean(live && live.status !== 'off')} height={captionsH + 43} />}
       </div>
-      {/* With live captions the question is marked inside them (with its term); the separate card is only for calls without captions. */}
       {hint && !(live && live.status !== 'off') && <QuestionCardView hint={hint} />}
       {notice && !hint && (
         <div className="flex items-center gap-1.5 px-0.5 text-[11px] text-white/45">
@@ -1029,35 +1040,111 @@ function CaptionLineView({
   )
 }
 
-function QuestionCardView({ hint }: { hint: ReplyHint }) {
+/** "Say:" points come as one line split by " • ". */
+function points(answer: string): string[] {
+  return answer
+    .split(/\s*•\s*/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+}
+
+/**
+ * The question card. First what they really ask (gist, in your language) and
+ * what they want to hear, then the parts of a many-part question, what to say
+ * and a question to ask back. With live captions on (compact) the exact words
+ * and translation are already in the captions, so they are left out here.
+ */
+function QuestionCardView({ hint, compact = false }: { hint: ReplyHint; compact?: boolean }) {
   const secs = hint.latencyMs ? (hint.latencyMs / 1000).toFixed(1) : null
+  const close = (
+    <button onClick={() => act('clearHint')} className="text-white/35 hover:text-white" title="Hide">
+      <i className="ti ti-x text-[12px]" />
+    </button>
+  )
+
+  if (hint.kind === 'concern') {
+    return (
+      <div className="rounded-[12px] border border-amber/40 bg-amber/[.10] px-2.5 py-2">
+        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[.1em] text-amber">
+          <i className="ti ti-alert-triangle text-[12px]" /> They have a doubt
+          <span className="ml-auto normal-case tracking-normal">{close}</span>
+        </div>
+        <div className="mt-1 text-[13px] font-semibold leading-snug text-white">{hint.concern}</div>
+        {hint.concernFix && (
+          <div className="mt-1 text-[12px] leading-snug text-white/80">
+            <i className="ti ti-arrow-right mr-1 text-[11px] text-amber" />
+            {hint.concernFix}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  const say = hint.answer ? points(hint.answer) : []
+  const headline = hint.gist || hint.translation || hint.question
   return (
     <div className="rounded-[12px] border border-accent/25 bg-accent/[.08] px-2.5 py-2">
       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[.1em] text-accent-pale">
-        <i className="ti ti-help-circle text-[12px]" /> Client asked
+        <i className="ti ti-help-circle text-[12px]" /> They ask
         {secs && <span className="font-mono normal-case tracking-normal text-white/30" title="From the end of their sentence to this card">{secs}s</span>}
         <span className="ml-auto flex items-center gap-2 normal-case tracking-normal">
           {hint.open !== undefined && hint.open > 1 && <span className="text-white/40">{hint.open} open</span>}
           <button onClick={() => void invoke('capsule:quick', 'answered')} className="text-white/45 hover:text-green" title="Answered">
             <i className="ti ti-check text-[13px]" />
           </button>
-          <button onClick={() => act('clearHint')} className="text-white/35 hover:text-white" title="Hide">
-            <i className="ti ti-x text-[12px]" />
-          </button>
+          {close}
         </span>
       </div>
-      <div className="mt-1 line-clamp-3 text-[12px] leading-snug text-white/70">{hint.question}</div>
-      {hint.translation && (
-        <div className="mt-1 line-clamp-3 text-[13px] font-medium leading-snug text-white">{hint.translation}</div>
-      )}
-      {hint.term && hint.termExplanation && (
-        <div className="mt-1.5 line-clamp-2 border-t border-white/[.07] pt-1.5 text-[11px] leading-snug text-white/60">
-          <span className="font-semibold text-accent-pale">{hint.term}:</span> {hint.termExplanation}
+
+      <div className="mt-1 line-clamp-3 text-[14px] font-semibold leading-snug text-white">{headline}</div>
+      {hint.wants && (
+        <div className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-accent-pale">
+          <i className="ti ti-target-arrow mr-1 text-[11px]" />
+          {hint.wants}
         </div>
       )}
-      {hint.answer && (
-        <div className="mt-1.5 line-clamp-3 text-[11px] leading-snug text-white/55">
-          <span className="font-semibold text-white/70">Mention:</span> {hint.answer}
+
+      {hint.parts && hint.parts.length > 1 && (
+        <ol className="mt-1.5 space-y-0.5 text-[11.5px] leading-snug text-white/80">
+          {hint.parts.map((p, i) => (
+            <li key={i} className="flex gap-1.5">
+              <span className="font-mono text-white/40">{i + 1}.</span>
+              <span className="line-clamp-1">{p}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {say.length > 0 && (
+        <div className="mt-1.5 border-t border-white/[.07] pt-1.5">
+          <div className="text-[10px] font-semibold uppercase tracking-[.1em] text-white/45">Say</div>
+          <ul className="mt-0.5 space-y-0.5 text-[12px] leading-snug text-white/85">
+            {say.map((p, i) => (
+              <li key={i} className="flex gap-1.5">
+                <span className="text-accent">•</span>
+                <span className="line-clamp-2">{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {hint.clarify && (
+        <div className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-white/55" title="Not sure? Ask this back">
+          <i className="ti ti-arrow-back-up mr-1 text-[11px] text-white/40" />
+          <span className="italic">{hint.clarify}</span>
+        </div>
+      )}
+
+      {!compact && hint.gist && (
+        <div className="mt-1.5 line-clamp-2 border-t border-white/[.07] pt-1.5 text-[11px] leading-snug text-white/45">
+          “{hint.question}”
+        </div>
+      )}
+      {!compact && hint.term && hint.termExplanation && (
+        <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/60">
+          <span className="font-semibold text-accent-pale">{hint.term}:</span> {hint.termExplanation}
         </div>
       )}
     </div>

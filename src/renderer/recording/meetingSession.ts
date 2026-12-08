@@ -89,7 +89,15 @@ interface SessionState {
 /** A question the client asked, with translation and a term explanation. */
 export interface QuestionCard {
   id: string
+  /** 'concern': they sound doubtful about you (no question). */
+  kind: 'question' | 'concern'
   question: string
+  gist: string | null
+  wants: string | null
+  parts: string[]
+  clarify: string | null
+  concern: string | null
+  concernFix: string | null
   translation: string | null
   term: string | null
   termExplanation: string | null
@@ -476,14 +484,21 @@ function scheduleHint(heardAt: number): void {
 function cardToCapsule(c: QuestionCard) {
   return {
     id: c.id,
+    kind: c.kind,
     question: c.question,
+    gist: c.gist,
+    wants: c.wants,
+    parts: c.parts,
+    clarify: c.clarify,
+    concern: c.concern,
+    concernFix: c.concernFix,
     answer: c.answer ?? '',
     translation: c.translation,
     term: c.term,
     termExplanation: c.termExplanation,
     latencyMs: c.latencyMs,
-    total: get().hints.length,
-    open: get().hints.filter((h) => !h.answered).length
+    total: get().hints.filter((h) => h.kind !== 'concern').length,
+    open: get().hints.filter((h) => h.kind !== 'concern' && !h.answered).length
   }
 }
 
@@ -492,7 +507,7 @@ function cardToCapsule(c: QuestionCard) {
  * or ask the server right now. Returns false when there is nothing to show.
  */
 export async function hintNow(): Promise<boolean> {
-  const latest = get().hints[0]
+  const latest = get().hints.find((h) => h.kind !== 'concern')
   if (latest && Date.now() - latest.at < 5 * 60_000) {
     await invoke('capsule:hint', cardToCapsule(latest)).catch(() => {})
     return true
@@ -521,6 +536,32 @@ function contextForAI(): string {
     .join('\n\n')
 }
 
+/** They said they doubt you ("I'm not hearing that…"): a card of its own, at most one a minute. */
+async function showConcern(concern: string, fix: string | null): Promise<void> {
+  if (get().hints.some((h) => h.kind === 'concern' && Date.now() - h.at < 60_000)) return
+  const card: QuestionCard = {
+    id: String(Date.now()),
+    kind: 'concern',
+    question: '',
+    gist: null,
+    wants: null,
+    parts: [],
+    clarify: null,
+    concern,
+    concernFix: fix,
+    translation: null,
+    term: null,
+    termExplanation: null,
+    answer: null,
+    at: Date.now(),
+    latencyMs: null,
+    answered: false
+  }
+  set({ hints: [card, ...get().hints].slice(0, 40) })
+  track('card_shown', { concern: true })
+  await invoke('capsule:hint', cardToCapsule(card)).catch(() => {})
+}
+
 async function requestHint(force: boolean, heardAt: number | null): Promise<void> {
   const { serverId, segments, userNotes, status } = get()
   if (!serverId || (status !== 'recording' && status !== 'paused')) return
@@ -540,17 +581,27 @@ async function requestHint(force: boolean, heardAt: number | null): Promise<void
       answerHint: answerHints
     })
     if (!res.question) {
+      if (res.concern) return void (await showConcern(res.concern, res.concernFix ?? null))
       if (force) void invoke('capsule:notice', 'No open question from them yet').catch(() => {})
       return
     }
     // Same question again (it was split over two chunks, or re-detected)?
-    const dup = get().hints.find((h) => Date.now() - h.at < 90_000 && similarity(h.question, res.question!) >= 0.75)
+    const dup = get().hints.find(
+      (h) => h.kind !== 'concern' && Date.now() - h.at < 90_000 && similarity(h.question, res.question!) >= 0.75
+    )
     if (dup && !force) return
     const latencyMs = heardAt ? Date.now() - heardAt : null
     console.log(`[latency] card: request ${Date.now() - t0}ms (ai ${res.aiMs ?? '?'}ms), end-to-end ${latencyMs ?? '-'}ms`)
     const card: QuestionCard = {
       id: String(Date.now()),
+      kind: 'question',
       question: res.question,
+      gist: res.gist ?? null,
+      wants: res.wants ?? null,
+      parts: Array.isArray(res.parts) ? res.parts.slice(0, 4) : [],
+      clarify: res.clarify ?? null,
+      concern: res.concern ?? null,
+      concernFix: res.concernFix ?? null,
       translation: res.translation ?? null,
       term: res.term ?? null,
       termExplanation: res.termExplanation ?? null,
@@ -565,7 +616,10 @@ async function requestHint(force: boolean, heardAt: number | null): Promise<void
       requestMs: Date.now() - t0,
       aiMs: res.aiMs ?? null,
       translated: Boolean(card.translation),
-      term: Boolean(card.term)
+      term: Boolean(card.term),
+      gist: Boolean(card.gist),
+      parts: card.parts.length,
+      concern: Boolean(card.concern)
     })
     await invoke('capsule:hint', cardToCapsule(card)).catch(() => {})
   } catch (err) {
@@ -1462,8 +1516,8 @@ export async function stopMeeting(): Promise<void> {
   const durationMs = timeline()
   track('meeting_finished', {
     minutes: Math.round(durationMs / 60_000),
-    cards: s.hints.length,
-    unanswered: s.hints.filter((h) => !h.answered).length,
+    cards: s.hints.filter((h) => h.kind !== 'concern').length,
+    unanswered: s.hints.filter((h) => h.kind !== 'concern' && !h.answered).length,
     trFirstMs: median(trLatency.first),
     trDoneMs: median(trLatency.done),
     trFirstP95: pct(trLatency.first, 0.95),

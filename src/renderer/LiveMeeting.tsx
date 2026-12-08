@@ -334,9 +334,9 @@ function QuestionsSide({ hints, hintsNote, live }: { hints: QuestionCard[]; hint
       <div>
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.1em] text-text-3">
           <i className="ti ti-help-circle text-[14px] text-accent" /> Client questions
-          {hints.some((h) => !h.answered) && (
+          {hints.some((h) => h.kind !== 'concern' && !h.answered) && (
             <span className="ml-auto normal-case tracking-normal text-amber">
-              {hints.filter((h) => !h.answered).length} not answered
+              {hints.filter((h) => h.kind !== 'concern' && !h.answered).length} not answered
             </span>
           )}
         </div>
@@ -348,7 +348,16 @@ function QuestionsSide({ hints, hintsNote, live }: { hints: QuestionCard[]; hint
           </p>
         ) : (
           <div className="space-y-2">
-            {hints.map((h) => (
+            {hints.map((h) =>
+              h.kind === 'concern' ? (
+                <div key={h.id} className="rounded-card border border-amber/30 bg-amber/[.08] px-3 py-2.5">
+                  <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[.1em] text-amber">
+                    <i className="ti ti-alert-triangle text-[13px]" /> They have a doubt
+                  </div>
+                  <div className="mt-1 text-[13px] font-medium leading-snug text-text">{h.concern}</div>
+                  {h.concernFix && <div className="mt-0.5 text-[12px] text-text-2">→ {h.concernFix}</div>}
+                </div>
+              ) : (
               <div
                 key={h.id}
                 className={`rounded-card border px-3 py-2.5 ${
@@ -357,8 +366,17 @@ function QuestionsSide({ hints, hintsNote, live }: { hints: QuestionCard[]; hint
               >
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    <div className="text-[12px] text-text-2">{h.question}</div>
-                    {h.translation && <div className="mt-0.5 text-[13px] font-medium leading-snug text-text">{h.translation}</div>}
+                    {h.gist && <div className="text-[13.5px] font-semibold leading-snug text-text">{h.gist}</div>}
+                    {h.wants && <div className="mt-0.5 text-[12px] leading-snug text-accent">🎯 {h.wants}</div>}
+                    {h.parts.length > 1 && (
+                      <ol className="mt-1 list-decimal pl-4 text-[12px] leading-snug text-text-2">
+                        {h.parts.map((p, i) => (
+                          <li key={i}>{p}</li>
+                        ))}
+                      </ol>
+                    )}
+                    <div className={`${h.gist ? 'mt-1 text-[11.5px] text-text-3' : 'text-[12px] text-text-2'}`}>{h.question}</div>
+                    {h.translation && !h.gist && <div className="mt-0.5 text-[13px] font-medium leading-snug text-text">{h.translation}</div>}
                   </div>
                   <button
                     onClick={() => setCardAnswered(h.id, !h.answered)}
@@ -373,12 +391,14 @@ function QuestionsSide({ hints, hintsNote, live }: { hints: QuestionCard[]; hint
                     <span className="font-semibold text-accent">{h.term}:</span> {h.termExplanation}
                   </div>
                 )}
-                {h.answer && <div className="mt-1 text-[11.5px] text-text-3">Mention: {h.answer}</div>}
+                {h.answer && <div className="mt-1 text-[11.5px] text-text-3">Say: {h.answer}</div>}
+                {h.clarify && <div className="mt-1 text-[11.5px] italic text-text-3">↩ {h.clarify}</div>}
                 {h.latencyMs !== null && (
                   <div className="mt-1 font-mono text-[10px] text-text-4">{(h.latencyMs / 1000).toFixed(1)} s after the question</div>
                 )}
               </div>
-            ))}
+              )
+            )}
           </div>
         )}
         {hintsNote && <p className="mt-2 text-[11px] text-amber">{hintsNote}</p>}
