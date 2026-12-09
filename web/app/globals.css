@@ -69,7 +69,7 @@ body {
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   .btn-glow {
-    @apply btn text-white active:scale-[.98];
+    @apply btn text-night active:scale-[.98];
     background: linear-gradient(180deg, #ff7a50 0%, #ff6a3d 55%, #f25a2c 100%);
     box-shadow: 0 8px 24px -8px rgba(255, 106, 61, 0.6), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
   }
