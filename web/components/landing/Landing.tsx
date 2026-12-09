@@ -400,12 +400,12 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
       <footer className="border-t border-white/[.06]">
         <div className="container-x flex flex-col items-center justify-between gap-5 py-8 text-[13.5px] text-t-3 md:flex-row">
           <Logo />
-          <div className="flex flex-wrap justify-center gap-x-7 gap-y-2">
-            <Link href={s.footer.glossaryHref} className="hover:text-t-1">{s.footer.glossary}</Link>
-            <Link href="/privacy" className="hover:text-t-1">{s.footer.privacy}</Link>
-            <Link href="/terms" className="hover:text-t-1">{s.footer.terms}</Link>
-            <Link href="/impressum" className="hover:text-t-1">{s.footer.impressum}</Link>
-            <Link href="/account" className="hover:text-t-1">{s.footer.cancel}</Link>
+          <div className="flex flex-wrap justify-center gap-x-7 md:gap-y-2">
+            <Link href={s.footer.glossaryHref} className="inline-flex min-h-11 items-center hover:text-t-1 md:min-h-0">{s.footer.glossary}</Link>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-t-1 md:min-h-0">{s.footer.privacy}</Link>
+            <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-t-1 md:min-h-0">{s.footer.terms}</Link>
+            <Link href="/impressum" className="inline-flex min-h-11 items-center hover:text-t-1 md:min-h-0">{s.footer.impressum}</Link>
+            <Link href="/account" className="inline-flex min-h-11 items-center hover:text-t-1 md:min-h-0">{s.footer.cancel}</Link>
           </div>
           <div className="flex items-center gap-2">
             {(
