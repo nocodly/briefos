@@ -14,23 +14,24 @@ export function Page({
 }) {
   return (
     <div className="min-h-full font-body text-text">
-      <div className="px-8 pt-5 pb-2">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-[24px] font-extrabold">{title}</h1>
-            {subtitle && <p className="mt-0.5 text-[12.5px] text-text-3">{subtitle}</p>}
+      {/* Title sits on the same column as the content, so every edge lines up. */}
+      <div className={`${wide ? 'max-w-[980px]' : 'max-w-[720px]'} mx-auto px-8 pt-8`}>
+        <div className="flex items-end justify-between gap-4 border-b border-border-soft pb-4">
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-[20px] font-semibold tracking-[-0.015em]">{title}</h1>
+            {subtitle && <p className="mt-1 text-[12.5px] text-text-3">{subtitle}</p>}
           </div>
           {actions}
         </div>
       </div>
-      <div className={`${wide ? 'max-w-[980px]' : 'max-w-[720px]'} mx-auto space-y-5 p-8 animate-fade-up`}>{children}</div>
+      <div className={`${wide ? 'max-w-[980px]' : 'max-w-[720px]'} mx-auto space-y-4 px-8 pb-12 pt-6 animate-fade-up`}>{children}</div>
     </div>
   )
 }
 
 export function SoonBadge() {
   return (
-    <span className="rounded-full bg-white/[.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[.08em] text-text-3">
+    <span className="rounded-full bg-white/[.06] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.08em] text-text-3">
       Soon
     </span>
   )

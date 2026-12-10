@@ -201,7 +201,7 @@ export default function PeriodReport() {
     <div className="min-h-screen font-body text-text">
       {/* Period picker bar */}
       <div className="sticky top-3 z-10 glass-dark mx-6 mt-3 rounded-panel px-8 py-5">
-        <h1 className="font-display font-extrabold text-[22px] text-white mb-3">
+        <h1 className="font-display font-semibold text-[22px] text-white mb-3">
           Period Intelligence
         </h1>
         <div className="flex items-center gap-2 flex-wrap">
@@ -283,10 +283,10 @@ function EmptyState({
 }) {
   return (
     <div className="glass rounded-panel p-12 text-center animate-fade-up">
-      <div className="w-14 h-14 rounded-panel bg-accent-soft flex items-center justify-center mx-auto mb-4">
+      <div className="w-14 h-14 rounded-card border border-border-soft bg-white/[.04] flex items-center justify-center mx-auto mb-4">
         <i className="ti ti-chart-histogram text-[28px] text-accent" />
       </div>
-      <h3 className="font-display font-bold text-[18px] text-text mb-1">
+      <h3 className="font-display font-semibold text-[18px] text-text mb-1">
         Analyze {period.toLowerCase()}
       </h3>
       <p className="text-[13px] text-text-3 mb-1 max-w-[420px] mx-auto">
@@ -303,7 +303,7 @@ function EmptyState({
         <button
           onClick={onGenerate}
           disabled={count === 0}
-          className="btn-accent rounded-lg px-5 py-2.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-all active:scale-[.97] disabled:opacity-50"
+          className="btn-accent rounded-md px-4 py-2 text-[13px] font-medium inline-flex items-center gap-1.5 transition-all disabled:opacity-50"
         >
           <i className="ti ti-sparkles text-[15px]" /> Generate Report
         </button>
@@ -345,7 +345,7 @@ function ReportView({
         <div className="flex items-start justify-between">
           <div>
             <div className="text-[12px] text-white/60 mb-1">{period}</div>
-            <h2 className="font-display font-extrabold text-[22px]">Intelligence Report</h2>
+            <h2 className="font-display font-semibold text-[22px]">Intelligence Report</h2>
           </div>
           <button
             onClick={exportPdf}
@@ -526,7 +526,7 @@ function ReportView({
 function Stat({ num, label }: { num: number; label: string }) {
   return (
     <div>
-      <div className="font-display font-extrabold text-[22px]">{num}</div>
+      <div className="font-display font-semibold text-[22px]">{num}</div>
       <div className="text-[11px] text-white/60 uppercase tracking-wide">{label}</div>
     </div>
   )
@@ -545,7 +545,7 @@ function Insight({ insight }: { insight: Insight }) {
         <i className={`ti ti-${st.icon} text-[13px]`} />
       </div>
       <div>
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-text-3 capitalize">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-text-3 capitalize">
           {insight.type}
         </span>
         <p className="text-[13px] text-text">{insight.text}</p>
@@ -561,7 +561,7 @@ function PriorityPill({ p }: { p: 'high' | 'medium' | 'low' }) {
     low: 'bg-green-soft text-green'
   }
   return (
-    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${c[p]}`}>
+    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${c[p]}`}>
       {p}
     </span>
   )
@@ -579,7 +579,7 @@ function Card({
   return (
     <div className="glass rounded-panel overflow-hidden">
       <div className="flex items-center gap-2 px-[18px] py-3.5 border-b border-border-soft bg-bg">
-        <div className="w-7 h-7 rounded-lg bg-accent-soft flex items-center justify-center">
+        <div className="w-7 h-7 rounded-lg border border-border-soft bg-white/[.04] flex items-center justify-center">
           <i className={`ti ti-${icon} text-[15px] text-accent`} />
         </div>
         <span className="text-[12px] font-semibold text-text tracking-wide">{title}</span>

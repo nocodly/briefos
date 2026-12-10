@@ -97,15 +97,15 @@ export default function LiveMeeting({ navigate }: { navigate: NavigateFn }) {
   return (
     <div className="h-full flex flex-col font-body text-text">
       {/* ── Top bar ── */}
-      <div className="glass mx-3 mt-3 rounded-panel flex items-center gap-3 px-5 py-3">
+      <div className="flex h-14 items-center gap-3 border-b border-border-soft px-5">
         <button
           onClick={() => navigate('dashboard')}
           className="text-text-3 hover:text-text transition-colors"
           title="Back"
         >
-          <i className="ti ti-arrow-left text-[18px]" />
+          <i className="ti ti-arrow-left text-[16px]" />
         </button>
-        <h1 className="font-display font-bold text-[16px] text-text flex-1 truncate">
+        <h1 className="flex-1 truncate font-display text-[14px] font-semibold text-text">
           {s.enhanced?.title ??
             (live ? 'Call in progress' : busy ? 'Writing your notes…' : s.status === 'starting' ? 'Starting…' : 'New call')}
         </h1>
@@ -166,7 +166,7 @@ export default function LiveMeeting({ navigate }: { navigate: NavigateFn }) {
           <button
             onClick={() => void startMeetingSession()}
             disabled={s.status === 'starting'}
-            className="px-4 py-1.5 rounded-lg btn-accent text-[13px] font-semibold flex items-center gap-1.5 disabled:opacity-60"
+            className="px-4 py-1.5 rounded-md btn-accent text-[13px] font-medium flex items-center gap-1.5 disabled:opacity-60"
           >
             <i className={`ti ${s.status === 'starting' ? 'ti-loader-2 animate-spin-slow' : 'ti-microphone'} text-[15px]`} />
             {s.status === 'starting' ? 'Starting…' : hasSession ? 'New call' : 'Start call'}
@@ -262,7 +262,7 @@ export default function LiveMeeting({ navigate }: { navigate: NavigateFn }) {
               >
                 <i className={`ti ti-${icon} text-[14px] ${side === id ? 'text-accent' : ''}`} /> {label}
                 {id === 'questions' && s.hints.length > 0 && (
-                  <span className="ml-0.5 rounded-full bg-accent px-1.5 text-[10px] text-white">{s.hints.length}</span>
+                  <span className="ml-0.5 rounded-full bg-accent px-1.5 text-[11px] text-white">{s.hints.length}</span>
                 )}
               </button>
             ))}
@@ -279,7 +279,7 @@ export default function LiveMeeting({ navigate }: { navigate: NavigateFn }) {
             )}
             {s.segments.map((seg, i) => (
               <div key={i} className={seg.speaker === 'me' ? 'pl-6' : 'pr-6'}>
-                <div className="text-[10px] text-text-4 mb-0.5 font-mono">
+                <div className="text-[11px] text-text-4 mb-0.5 font-mono">
                   {seg.speaker === 'me' ? 'You' : 'Them'} · {clock(seg.startMs)}
                 </div>
                 <div
@@ -298,7 +298,7 @@ export default function LiveMeeting({ navigate }: { navigate: NavigateFn }) {
               .filter((l) => !l.final && l.text)
               .map((l) => (
                 <div key={l.id} className={l.speaker === 'me' ? 'pl-6' : 'pr-6'}>
-                  <div className="mb-0.5 flex items-center gap-1 font-mono text-[10px] text-text-4">
+                  <div className="mb-0.5 flex items-center gap-1 font-mono text-[11px] text-text-4">
                     <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-green" /> {l.speaker === 'me' ? 'You' : 'Them'} · live
                   </div>
                   <div
@@ -394,7 +394,7 @@ function QuestionsSide({ hints, hintsNote, live }: { hints: QuestionCard[]; hint
                 {h.answer && <div className="mt-1 text-[11.5px] text-text-3">Say: {h.answer}</div>}
                 {h.clarify && <div className="mt-1 text-[11.5px] italic text-text-3">↩ {h.clarify}</div>}
                 {h.latencyMs !== null && (
-                  <div className="mt-1 font-mono text-[10px] text-text-4">{(h.latencyMs / 1000).toFixed(1)} s after the question</div>
+                  <div className="mt-1 font-mono text-[11px] text-text-4">{(h.latencyMs / 1000).toFixed(1)} s after the question</div>
                 )}
               </div>
               )
@@ -424,7 +424,7 @@ function CallContextBox() {
             onChange={(e) => setCallContext(e.target.value)}
             rows={4}
             placeholder="Paste the job post, your proposal or the client’s stack. Minutama uses it to understand terms and to write the brief and estimate."
-            className="mt-2 w-full resize-y rounded-lg border border-border bg-white/[.04] p-2 text-[12px] leading-snug outline-none placeholder:text-text-4 focus:border-accent/50"
+            className="mt-2 w-full resize-y rounded-md border border-border bg-white/[.04] p-2 text-[12px] leading-snug outline-none placeholder:text-text-4 focus:border-accent/50"
           />
         </>
       )}
@@ -440,7 +440,7 @@ function LimitActions({ error }: { error: string }) {
   return (
     <span className="flex gap-1.5">
       {(isPro || isMax) && (
-        <button onClick={() => void openCheckout('topup10').catch(() => {})} className="btn-accent rounded-lg px-2.5 py-1 text-[12px] font-semibold">
+        <button onClick={() => void openCheckout('topup10').catch(() => {})} className="btn-accent rounded-md px-2.5 py-1 text-[12px] font-medium">
           +10 h · {PRICES.topup10}
         </button>
       )}

@@ -14,7 +14,7 @@ export interface LanguageValues {
 
 const OPTIONS = MEETING_LANGUAGES.filter((l) => l.code)
 const selectCls =
-  'w-full rounded-xl border border-border bg-white/[.06] px-3 py-2.5 text-[13px] text-text focus:border-accent focus:outline-none'
+  'field'
 
 export function LanguageFields({
   value,
@@ -65,9 +65,9 @@ export function LanguageFields({
 function Field({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="mb-1.5 block text-[12px] font-medium text-text">{label}</label>
+      <label className="mb-1.5 block text-[12px] font-medium text-text-2">{label}</label>
       {children}
-      <p className="mt-1 text-[11px] text-text-3">{hint}</p>
+      <p className="mt-1.5 text-[12px] text-text-3">{hint}</p>
     </div>
   )
 }

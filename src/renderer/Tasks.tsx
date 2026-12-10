@@ -76,7 +76,7 @@ export default function Tasks({ navigate }: { navigate: NavigateFn }) {
 
   return (
     <Page title="Tasks" subtitle={tasks ? `${openCount} open from ${new Set(tasks.map((t) => t.meetingId)).size} calls` : 'Loading…'}>
-      <div className="flex gap-1 rounded-xl bg-white/[.04] p-1">
+      <div className="inline-flex gap-0.5 rounded-md border border-border-soft bg-white/[.02] p-0.5">
         {(
           [
             ['open', 'Open'],
@@ -87,8 +87,8 @@ export default function Tasks({ navigate }: { navigate: NavigateFn }) {
           <button
             key={id}
             onClick={() => setFilter(id)}
-            className={`flex-1 rounded-lg py-2 text-[12.5px] font-semibold ${
-              filter === id ? 'bg-white/[.1] text-text' : 'text-text-3 hover:text-text-2'
+            className={`h-7 rounded px-3 text-[12.5px] font-medium ${
+              filter === id ? 'bg-white/[.08] text-text' : 'text-text-3 hover:text-text-2'
             }`}
           >
             {label}
@@ -98,10 +98,10 @@ export default function Tasks({ navigate }: { navigate: NavigateFn }) {
 
       {tasks !== null && shown.length === 0 ? (
         <div className="glass rounded-panel p-10 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-panel bg-accent-soft">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-card border border-border-soft bg-white/[.04]">
             <i className="ti ti-checklist text-[22px] text-accent" />
           </div>
-          <div className="font-display text-[16px] font-bold">{filter === 'done' ? 'Nothing done yet' : 'No open tasks'}</div>
+          <div className="text-[14px] font-semibold">{filter === 'done' ? 'Nothing done yet' : 'No open tasks'}</div>
           <p className="mt-1 text-[12.5px] text-text-3">Tasks from your calls appear here automatically.</p>
         </div>
       ) : (

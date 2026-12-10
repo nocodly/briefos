@@ -11,11 +11,12 @@
   :root {
     /* Dark frosted-glass surfaces over the warm-glow backdrop below. */
     color-scheme: dark;
-    --glass-bg: rgba(255, 255, 255, 0.045);
-    --glass-surface: rgba(255, 255, 255, 0.05);
-    --glass-bg-2: rgba(255, 255, 255, 0.035);
-    --glass-border: rgba(255, 255, 255, 0.09);
-    --glass-border-soft: rgba(255, 255, 255, 0.06);
+    /* Flat surfaces, separated by light, not by blur. */
+    --glass-bg: rgba(255, 255, 255, 0.035);
+    --glass-surface: rgba(255, 255, 255, 0.04);
+    --glass-bg-2: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.085);
+    --glass-border-soft: rgba(255, 255, 255, 0.055);
   }
 
   html,
@@ -30,18 +31,19 @@
     font-family: theme('fontFamily.body');
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    background-color: theme('colors.paper');
-    /* Deep night backdrop with soft tangerine glows behind the glass. */
-    background-image:
-      radial-gradient(900px 620px at 0% -12%, rgba(255, 106, 61, 0.20), transparent 62%),
-      radial-gradient(760px 560px at 108% 8%, rgba(255, 150, 95, 0.10), transparent 60%),
-      radial-gradient(900px 640px at 55% 120%, rgba(255, 106, 61, 0.09), transparent 62%),
-      linear-gradient(180deg, #0D0E12 0%, #0A0B0E 100%);
-    background-attachment: fixed;
+    background-color: #0c0d10;
+    font-size: 13px;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
   }
 
   h1, h2, h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.011em;
+  }
+
+  /* One clear keyboard focus ring (mouse clicks stay clean). */
+  :where(button, a, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid rgba(255, 143, 107, 0.9);
+    outline-offset: 2px;
   }
 
   .ti {
@@ -60,8 +62,8 @@
   textarea,
   select {
     transition-property: color, background-color, border-color, box-shadow, opacity, transform;
-    transition-duration: 200ms;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 120ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
 
   option {
@@ -86,31 +88,53 @@
 
 @layer components {
   /* Frosted panel. Use for sidebars, cards and floating bars. */
+  /* Panel: a flat raised surface with a hairline border (no blur, no glow). */
   .glass {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.03));
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #131418;
+    border: 1px solid rgba(255, 255, 255, 0.07);
     box-shadow: theme('boxShadow.glass');
-    backdrop-filter: blur(24px) saturate(150%);
   }
+  /* Floating layer: menus, dialogs, toasts, the capsule. Solid so text stays readable over anything. */
   .glass-strong {
-    background: linear-gradient(180deg, rgba(30, 31, 37, 0.92), rgba(22, 23, 28, 0.92));
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #18191e;
+    border: 1px solid rgba(255, 255, 255, 0.09);
     box-shadow: theme('boxShadow.glass-lg');
-    backdrop-filter: blur(28px) saturate(160%);
   }
+  /* Highlighted panel: the same surface with a faint accent edge. */
   .glass-dark {
-    background: linear-gradient(135deg, rgba(255, 106, 61, 0.14), rgba(255, 255, 255, 0.03) 55%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(180deg, rgba(255, 106, 61, 0.06), rgba(255, 106, 61, 0) 60%), #131418;
+    border: 1px solid rgba(255, 106, 61, 0.22);
     box-shadow: theme('boxShadow.glass');
-    backdrop-filter: blur(24px) saturate(150%);
   }
+  /* Primary action: solid tangerine, a 1px top light, no glow. */
   .btn-accent {
-    background: linear-gradient(180deg, #FF7A50 0%, #FF6A3D 55%, #F25A2C 100%);
+    background: #ff6a3d;
     color: #fff;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 20px -8px rgba(255, 106, 61, 0.7);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
   }
   .btn-accent:hover {
-    filter: brightness(1.04);
+    background: #ff7a50;
+  }
+  .btn-accent:active {
+    background: #f25e30;
+  }
+  /* Text input / select: 32px high, 6px radius, hairline border. */
+  .field {
+    @apply h-8 w-full rounded-md border border-border bg-bg px-2.5 text-[13px] text-text placeholder:text-text-4 hover:border-white/[.14] focus:border-accent/70 focus:outline-none;
+  }
+  select.field {
+    @apply pr-7;
+  }
+  /* Secondary and quiet buttons, 32px high. */
+  .btn-secondary {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-white/[.03] px-3 text-[13px] font-medium text-text-2 hover:bg-white/[.06] hover:text-text;
+  }
+  .btn-ghost {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] text-text-3 hover:bg-white/[.05] hover:text-text;
+  }
+  /* Small keyboard hint, e.g. Ctrl+Shift+B. */
+  .kbd {
+    @apply inline-flex h-[18px] items-center rounded border border-border bg-bg-2 px-1.5 font-mono text-[10.5px] text-text-3;
   }
 }
 
@@ -220,4 +244,16 @@ body.overlay {
 .caption-scroll::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 9px;
+}
+
+/* Respect the system "reduce motion" setting: keep state changes, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

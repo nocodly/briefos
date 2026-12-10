@@ -317,23 +317,24 @@ function Sidebar({
   }
 
   return (
-    <aside className="glass m-3 mr-0 w-[212px] flex-shrink-0 rounded-panel flex flex-col">
-      <div className="px-4 pt-5 pb-4">
-        <Logo size={26} />
+    <aside className="w-[220px] flex-shrink-0 flex flex-col border-r border-border-soft bg-[#0f1013]">
+      <div className="flex h-14 items-center px-4">
+        <Logo size={22} />
       </div>
 
-      <nav className="p-2 flex-1">
+      <nav className="flex-1 px-2">
         <button
           onClick={() => {
             navigate('live')
             if (useMeetingSession.getState().status === 'idle') void startMeetingSession()
           }}
-          className={`btn-accent w-full flex items-center justify-center gap-2 px-3 py-2.5 mb-3 rounded-xl text-[13px] font-semibold transition-all active:scale-[.98] ${
+          className={`btn-accent mb-4 flex h-8 w-full items-center gap-2 rounded-md px-3 text-[13px] font-medium ${
             page === 'live' ? 'ring-2 ring-accent/30' : ''
           }`}
         >
-          <i className="ti ti-microphone text-[16px]" />
+          <i className="ti ti-microphone text-[15px]" />
           Start call
+          <span className="ml-auto font-mono text-[10.5px] text-white/70">Ctrl⇧B</span>
         </button>
         {/* Kept short on purpose: calls, tasks, settings. Agent, integrations and
             period reports live under Settings → Advanced; import is on Calls. */}
@@ -348,16 +349,16 @@ function Sidebar({
         {/* What's coming — and a nudge to tell us what to build. */}
         <button
           onClick={() => navigate('feedback')}
-          className="mt-4 w-full rounded-xl border border-dashed border-accent/30 bg-accent-soft/40 px-3 py-2.5 text-left transition-all hover:border-accent/60"
+          className="mt-4 w-full rounded-md px-2.5 py-2 text-left hover:bg-white/[.04]"
         >
-          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-accent-ink">
-            <i className="ti ti-sparkles text-[13px]" /> New features in development
+          <div className="flex items-center gap-2 text-[12px] font-medium text-accent-ink">
+            <i className="ti ti-sparkles w-4 text-center text-[14px]" /> New features in development
           </div>
-          <div className="mt-0.5 text-[11px] leading-snug text-text-3">Tell us what you need next</div>
+          <div className="mt-0.5 pl-6 text-[11.5px] leading-snug text-text-3">Tell us what you need next</div>
         </button>
       </nav>
 
-      <div className="p-2 border-t border-border-soft space-y-0.5">
+      <div className="border-t border-border-soft p-2">
         <NavItem icon="message-heart" label="Feedback" active={page === 'feedback'} onClick={() => navigate('feedback')} />
         <NavItem icon="mail" label="Contact us" onClick={() => void invoke('app:contact').catch(() => {})} />
         <NavItem
@@ -422,7 +423,7 @@ function UpdateToast() {
           </>
         ) : (
           <>
-            <div className="w-8 h-8 rounded-lg bg-accent-soft flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg border border-border-soft bg-white/[.04] flex items-center justify-center flex-shrink-0">
               <i className="ti ti-refresh text-[17px] text-accent" />
             </div>
             <div className="flex-1 min-w-0">
@@ -431,7 +432,7 @@ function UpdateToast() {
             </div>
             <button
               onClick={() => installRef.current('updater:install')}
-              className="btn-accent flex-shrink-0 px-3 py-1.5 text-[12px] font-semibold rounded-lg transition-all"
+              className="btn-accent flex-shrink-0 px-3 py-1.5 text-[12px] font-medium rounded-md transition-all"
             >
               Restart
             </button>
@@ -464,13 +465,11 @@ function NavItem({
   return (
     <button
       onClick={onClick}
-      className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] mb-0.5 transition-all ${
-        active
-          ? 'bg-white/[.08] text-text font-semibold'
-          : 'text-text-2 hover:bg-white/[.07] hover:text-text'
+      className={`mb-px flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-[13px] ${
+        active ? 'bg-white/[.07] font-medium text-text' : 'text-text-2 hover:bg-white/[.04] hover:text-text'
       }`}
     >
-      <i className={`ti ti-${icon} text-[16px] w-[18px] text-center ${active ? 'text-accent' : ''}`} />
+      <i className={`ti ti-${icon} w-4 text-center text-[15px] ${active ? 'text-accent' : 'text-text-3'}`} />
       {label}
       {alert && !active && (
         <span className="ml-auto w-2 h-2 rounded-full bg-amber animate-pulse-dot" title="Action needed" />

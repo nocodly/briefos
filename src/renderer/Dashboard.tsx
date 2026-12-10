@@ -33,11 +33,11 @@ function fmtDate(iso: string): string {
 }
 
 const TYPE_STYLE: Record<string, string> = {
-  standup: 'bg-accent-soft text-accent',
-  sales: 'bg-green-soft text-green',
-  strategy: 'bg-purple-soft text-purple',
-  onboarding: 'bg-amber-soft text-amber',
-  review: 'bg-accent-soft text-accent',
+  standup: 'bg-white/[.06] text-text-3',
+  sales: 'bg-white/[.06] text-text-3',
+  strategy: 'bg-white/[.06] text-text-3',
+  onboarding: 'bg-white/[.06] text-text-3',
+  review: 'bg-white/[.06] text-text-3',
   other: 'bg-bg-2 text-text-3'
 }
 
@@ -121,60 +121,55 @@ export default function Dashboard({ navigate }: { navigate: NavigateFn }) {
   return (
     <div className="min-h-screen font-body text-text">
       {/* Header */}
-      <div className="px-8 pt-5 pb-2">
-        <div className="flex items-center justify-between gap-4">
+      <div className="mx-auto max-w-[980px] px-8 pt-8">
+        <div className="flex items-end justify-between gap-4">
           <div>
-            <h1 className="font-display font-extrabold text-[24px] text-text">Calls</h1>
-            <p className="text-[12px] text-text-3 mt-0.5">
+            <h1 className="font-display text-[20px] font-semibold tracking-[-0.015em] text-text">Calls</h1>
+            <p className="mt-1 text-[12.5px] text-text-3">
               {meetings.length} {meetings.length === 1 ? 'call' : 'calls'}
               {searching ? ' · search results' : ''}
             </p>
           </div>
           {usage && <UsageBadge usage={usage} />}
-          <div className="flex flex-col items-end gap-2.5">
+          <div className="flex items-center gap-2">
             <div className="flex items-center gap-2">
               <button
                 onClick={startTest}
                 title="A 3–5 minute practice call with an AI client (Anna). Speak English with her and watch captions, translation and Ask AI work."
-                className="rounded-lg border border-accent/40 px-3 py-2.5 text-[13px] font-medium text-accent-ink hover:bg-accent-soft flex items-center gap-1.5 transition-all"
+                className="btn-secondary"
               >
-                <i className="ti ti-headset text-[15px]" /> Test call
+                <i className="ti ti-headset text-[15px] text-accent-ink" /> Test call
               </button>
               <button
                 onClick={() => navigate('import')}
                 title="Recorded a call somewhere else? Import the audio or video and get the same notes."
-                className="rounded-lg border border-border px-3 py-2.5 text-[13px] font-medium text-text-2 hover:bg-bg-2 hover:text-text flex items-center gap-1.5 transition-all"
+                className="btn-secondary"
               >
                 <i className="ti ti-upload text-[15px]" /> Import recording
               </button>
               <button
                 onClick={startRecording}
-                className="btn-accent rounded-lg px-4 py-2.5 text-[13px] font-medium flex items-center gap-1.5 transition-all active:scale-[.97]"
+                className="btn-accent flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium"
               >
                 <i className="ti ti-microphone text-[15px]" /> Start call
               </button>
             </div>
-            <span className="text-[10px] text-text-4 flex items-center gap-1">
-              <i className="ti ti-keyboard text-[11px]" />
-              <kbd className="font-mono bg-bg-2 border border-border rounded px-1 py-0.5 text-[9px]">Ctrl+Shift+B</kbd>
-              anywhere
-            </span>
           </div>
         </div>
 
         {/* Search */}
-        <div className="relative mt-4">
-          <i className="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-[15px] text-text-3" />
+        <div className="relative mt-6">
+          <i className="ti ti-search absolute left-2.5 top-1/2 -translate-y-1/2 text-[14px] text-text-3" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search across all transcripts…"
-            className="w-full bg-surface border border-border rounded-lg pl-9 pr-3 py-2.5 text-[13px] text-text placeholder:text-text-4 focus:border-accent focus:outline-none transition-all"
+            className="field !pl-8"
           />
         </div>
       </div>
 
-      <div className="p-8">
+      <div className="mx-auto max-w-[980px] px-8 pb-12 pt-4">
         {error && (
           <div className="mb-4 text-[12px] text-red bg-red-soft border border-red/20 rounded-lg px-3 py-2">
             {error}
@@ -186,7 +181,7 @@ export default function Dashboard({ navigate }: { navigate: NavigateFn }) {
         ) : meetings.length === 0 ? (
           <EmptyState searching={searching} onStart={startRecording} onTest={startTest} />
         ) : (
-          <div className="space-y-2.5">
+          <div className="glass overflow-hidden rounded-panel">
             {meetings.map((m) => (
               <MeetingCard
                 key={m.id}
@@ -222,16 +217,16 @@ function MeetingCard({
 }) {
   const snippet = meeting.excerpt || meeting.tldr || ''
   return (
-    <div className="group glass rounded-panel hover:border-accent/40  transition-all">
-      <div className="flex items-center gap-4 p-[18px]">
-        <button onClick={onOpen} className="flex-1 text-left min-w-0">
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="font-display font-bold text-[15px] text-text truncate">
+    <div className="group border-b border-border-soft last:border-b-0 hover:bg-white/[.025]">
+      <div className="flex items-center gap-4 px-4 py-3">
+        <button onClick={onOpen} className="min-w-0 flex-1 text-left">
+          <div className="mb-0.5 flex items-center gap-2">
+            <span className="truncate text-[13.5px] font-medium text-text">
               {meeting.title}
             </span>
             {meeting.type && meeting.type !== 'other' && (
               <span
-                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize flex-shrink-0 ${
+                className={`flex-shrink-0 rounded px-1.5 py-px text-[10.5px] font-medium capitalize ${
                   TYPE_STYLE[meeting.type] || TYPE_STYLE.other
                 }`}
               >
@@ -241,29 +236,27 @@ function MeetingCard({
           </div>
           {snippet && (
             <p
-              className="text-[12px] text-text-2 line-clamp-1"
+              className="line-clamp-1 text-[12.5px] text-text-3"
               dangerouslySetInnerHTML={{ __html: snippet }}
             />
           )}
-          <div className="flex items-center gap-4 mt-1.5 text-[11px] text-text-3">
-            <span className="font-mono">{fmtDate(meeting.started_at)}</span>
-            <span className="flex items-center gap-1">
-              <i className="ti ti-clock text-[12px]" /> {fmtDuration(meeting.duration_s)}
-            </span>
-          </div>
         </button>
+        <div className="flex flex-none items-center gap-3 font-mono text-[11px] text-text-3 tabular-nums">
+          <span>{fmtDuration(meeting.duration_s)}</span>
+          <span className="w-[86px] text-right">{fmtDate(meeting.started_at)}</span>
+        </div>
 
         {confirming ? (
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
               onClick={onConfirmDelete}
-              className="bg-red-soft text-red border border-red/20 hover:bg-red/10 rounded-lg px-3 py-1.5 text-[12px] transition-all"
+              className="h-7 rounded-md border border-red/25 bg-red-soft px-2.5 text-[12px] text-red hover:bg-red/15"
             >
               Delete
             </button>
             <button
               onClick={onCancelDelete}
-              className="text-text-3 hover:text-text-2 hover:bg-bg-2 rounded-lg px-2.5 py-1.5 text-[12px] transition-all"
+              className="h-7 rounded-md px-2.5 text-[12px] text-text-3 hover:bg-white/[.05] hover:text-text"
             >
               Cancel
             </button>
@@ -271,10 +264,10 @@ function MeetingCard({
         ) : (
           <button
             onClick={onAskDelete}
-            className="text-text-4 hover:text-red hover:bg-red-soft rounded-lg p-2 transition-all opacity-0 group-hover:opacity-100 flex-shrink-0"
+            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-text-4 opacity-0 hover:bg-red-soft hover:text-red focus-visible:opacity-100 group-hover:opacity-100"
             title="Delete meeting"
           >
-            <i className="ti ti-trash text-[15px]" />
+            <i className="ti ti-trash text-[14px]" />
           </button>
         )}
       </div>
@@ -285,21 +278,16 @@ function MeetingCard({
 function EmptyState({ searching, onStart, onTest }: { searching: boolean; onStart: () => void; onTest?: () => void }) {
   if (searching) return <Centered icon="search-off" text="No meetings match your search" />
   return (
-    <div className="glass rounded-panel p-12 text-center">
-      <div className="w-14 h-14 rounded-panel bg-accent-soft flex items-center justify-center mx-auto mb-4">
-        <i className="ti ti-microphone-2 text-[28px] text-accent" />
-      </div>
-      <h3 className="font-display font-bold text-[17px] text-text mb-1">No calls yet</h3>
-      <p className="text-[13px] text-text-3 mb-6 max-w-[320px] mx-auto">
-        Join any call, press{' '}
-        <kbd className="font-mono text-[11px] bg-bg-2 border border-border rounded px-1.5 py-0.5">
-          Ctrl+Shift+B
-        </kbd>{' '}
+    <div className="glass rounded-panel px-8 py-14 text-center">
+      <i className="ti ti-microphone-2 text-[24px] text-text-3" />
+      <h3 className="mt-3 text-[15px] font-semibold text-text">No calls yet</h3>
+      <p className="mx-auto mb-5 mt-1 max-w-[320px] text-[13px] leading-relaxed text-text-3">
+        Join any call, press <kbd className="kbd">Ctrl+Shift+B</kbd>{' '}
         or click below to record your first call.
       </p>
       <button
         onClick={onStart}
-        className="btn-accent rounded-lg px-5 py-2.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-all active:scale-[.97]"
+        className="btn-accent inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium"
       >
         <i className="ti ti-microphone text-[15px]" /> Start call
       </button>
@@ -336,7 +324,7 @@ function UsageBadge({ usage }: { usage: UsageInfo }) {
         : 'bg-green-soft text-green border-green/20'
   const name = planName(usage)
   return (
-    <div className={`flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-full border ${tone}`}>
+    <div className={`flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium ${tone}`}>
       <i className={`ti ti-${usage.tier === 'free' ? 'gift' : 'crown'} text-[13px]`} />
       {name} · {left < 10 ? left.toFixed(1) : Math.round(left)} h left this month
     </div>

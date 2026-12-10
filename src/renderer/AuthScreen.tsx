@@ -201,24 +201,24 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
   }
 
   const inputCls =
-    'w-full text-[13px] bg-white/[.06] border border-border rounded-xl px-3.5 py-2.5 text-text placeholder:text-text-4 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none transition-all'
+    'w-full text-[13px] bg-white/[.06] border border-border rounded-card px-3.5 py-2.5 text-text placeholder:text-text-4 focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none transition-all'
 
   return (
     <div className="min-h-screen flex font-body text-text p-3 gap-3">
       {/* ── Left: brand panel ── */}
-      <div className="bg-ink relative w-[420px] flex-shrink-0 rounded-panel overflow-hidden flex flex-col justify-between p-10 text-white">
-        <div className="pointer-events-none absolute -top-28 -left-20 h-80 w-80 rounded-full bg-accent/55 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 right-[-80px] h-96 w-96 rounded-full bg-accent/30 blur-3xl" />
+      <div className="relative w-[420px] flex-shrink-0 rounded-panel border border-border-soft bg-[#121317] overflow-hidden flex flex-col justify-between p-10 text-white">
+        <div className="pointer-events-none absolute -top-28 -left-20 h-80 w-80 rounded-full bg-accent/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 right-[-80px] h-96 w-96 rounded-full bg-accent/12 blur-3xl" />
 
         <div className="relative">
           <div className="flex items-center gap-2.5">
-            <LogoMark size={40} className="drop-shadow-[0_10px_24px_rgba(255,106,61,.55)]" />
-            <span className="font-display font-bold text-[24px] tracking-[-0.02em]">Minutama</span>
-            <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[.1em] text-accent-pale">
+            <LogoMark size={40} />
+            <span className="font-brand font-bold text-[24px] tracking-[-0.02em]">Minutama</span>
+            <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.1em] text-accent-pale">
               Agent
             </span>
           </div>
-          <h1 className="font-display font-bold text-[30px] leading-[1.1] mt-8">
+          <h1 className="mt-8 font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.02em]">
             Your AI meeting agent.
             <span className="block text-white/55">No bot joins the call.</span>
           </h1>
@@ -258,7 +258,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
         <div className="glass-strong w-full max-w-[400px] rounded-panel p-8">
           {mode !== 'normal' ? (
             <form onSubmit={mode === 'forgot' ? handleForgot : handleReset} className="space-y-4">
-              <h2 className="font-display font-bold text-[24px]">
+              <h2 className="font-display font-semibold text-[24px]">
                 {mode === 'forgot' ? 'Reset your password' : 'Set a new password'}
               </h2>
               <p className="text-[13px] text-text-3">
@@ -308,10 +308,10 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
                 </>
               )}
               {error && (
-                <div className="text-[12px] text-red bg-red-soft border border-red/20 rounded-xl px-3 py-2">{error}</div>
+                <div className="text-[12px] text-red bg-red-soft border border-red/20 rounded-card px-3 py-2">{error}</div>
               )}
               {info && (
-                <div className="flex gap-2.5 rounded-xl border border-amber/40 bg-amber/10 px-3.5 py-3">
+                <div className="flex gap-2.5 rounded-card border border-amber/40 bg-amber/10 px-3.5 py-3">
                   <i className="ti ti-device-desktop mt-0.5 flex-shrink-0 text-[18px] text-amber" />
                   <div className="text-[12.5px] leading-relaxed text-text">
                     <div className="font-semibold text-amber">Open the email on this computer</div>
@@ -322,7 +322,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-accent w-full rounded-xl py-2.5 text-[13px] font-semibold disabled:opacity-60"
+                className="btn-accent w-full rounded-md py-2.5 text-[13px] font-medium disabled:opacity-60"
               >
                 {loading ? 'Please wait…' : mode === 'forgot' ? 'Send reset link' : 'Save password and sign in'}
               </button>
@@ -338,14 +338,14 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
             </form>
           ) : (
           <>
-          <h2 className="font-display font-bold text-[24px] mb-1">
+          <h2 className="font-display font-semibold text-[24px] mb-1">
             {tab === 'register' ? 'Create your account' : 'Welcome back'}
           </h2>
           <p className="text-[13px] text-text-3 mb-6">
             {tab === 'register' ? '3 free hours of calls a month — no card needed.' : 'Sign in to continue to Minutama.'}
           </p>
 
-          <div className="flex gap-1 bg-sand/70 rounded-xl p-1 mb-5">
+          <div className="flex gap-1 bg-sand/70 rounded-card p-1 mb-5">
             {(['register', 'login'] as Tab[]).map((t) => (
               <button
                 key={t}
@@ -362,7 +362,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
           <button
             onClick={handleGoogle}
             disabled={googleLoading || loading}
-            className="w-full flex items-center justify-center gap-2.5 border border-border hover:border-accent/40 bg-white/[.06] hover:bg-white/[.1] rounded-xl py-2.5 text-[13px] font-medium text-text transition-all mb-5 disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-2.5 border border-border hover:border-accent/40 bg-white/[.06] hover:bg-white/[.1] rounded-card py-2.5 text-[13px] font-medium text-text transition-all mb-5 disabled:opacity-60"
           >
             {googleLoading ? <i className="ti ti-loader-2 animate-spin-slow text-[16px] text-accent" /> : <GoogleIcon />}
             {googleLoading ? 'Finish signing in in your browser…' : 'Continue with Google'}
@@ -436,7 +436,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
             )}
 
             {error && (
-              <div className="text-[12px] text-red bg-red-soft border border-red/20 rounded-xl px-3 py-2 flex items-center gap-1.5">
+              <div className="text-[12px] text-red bg-red-soft border border-red/20 rounded-card px-3 py-2 flex items-center gap-1.5">
                 <i className="ti ti-alert-circle text-[14px] flex-shrink-0" />{error}
               </div>
             )}
@@ -444,7 +444,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
             <button
               type="submit"
               disabled={loading || googleLoading}
-              className="btn-accent w-full rounded-xl py-2.5 text-[13px] font-semibold flex items-center justify-center gap-2 transition-all active:scale-[.98] disabled:opacity-60"
+              className="btn-accent w-full rounded-md py-2.5 text-[13px] font-medium flex items-center justify-center gap-2 transition-all disabled:opacity-60"
             >
               {loading ? (
                 <><i className="ti ti-loader-2 animate-spin-slow text-[15px]" /> Please wait…</>

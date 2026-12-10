@@ -23,7 +23,7 @@ export function Logo({ size = 28, className = '' }: { size?: number; className?:
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark size={size} />
-      <span className="font-display font-bold tracking-[-0.02em] leading-none" style={{ fontSize: size * 0.58 }}>
+      <span className="font-brand font-bold tracking-[-0.02em] leading-none" style={{ fontSize: size * 0.58 }}>
         Minutama <span className="font-semibold text-accent-pale">agent</span>
       </span>
     </span>

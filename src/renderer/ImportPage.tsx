@@ -91,14 +91,14 @@ export default function ImportPage({ navigate }: { navigate: NavigateFn }) {
     <Page title="Import" subtitle="Turn a meeting recorded somewhere else into Minutama notes.">
       <div className="glass rounded-panel p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft">
+          <div className="flex h-9 w-9 items-center justify-center rounded-card border border-border-soft bg-white/[.04]">
             <i className="ti ti-file-text text-[18px] text-accent" />
           </div>
           <div className="flex-1">
-            <div className="font-display text-[15px] font-bold">Transcript</div>
+            <div className="font-display text-[15px] font-semibold">Transcript</div>
             <div className="text-[12px] text-text-3">From Zoom, Teams or Google Meet (.vtt, .srt, .txt) — or paste the text below.</div>
           </div>
-          <button onClick={() => void pick()} className="btn-accent rounded-xl px-3.5 py-2 text-[12.5px] font-semibold">
+          <button onClick={() => void pick()} className="btn-accent rounded-md px-3.5 py-2 text-[12.5px] font-medium">
             <i className="ti ti-upload text-[14px]" /> Choose file
           </button>
         </div>
@@ -111,7 +111,7 @@ export default function ImportPage({ navigate }: { navigate: NavigateFn }) {
           }}
           rows={10}
           placeholder={'Anna: Can we do something on price?\nMe: Annual is two months free.\n…'}
-          className="mt-4 w-full resize-y rounded-xl border border-border bg-white/[.04] px-3.5 py-3 font-mono text-[12px] leading-relaxed text-text placeholder:text-text-4 focus:border-accent focus:outline-none"
+          className="mt-4 w-full resize-y rounded-md border border-border bg-white/[.04] px-3.5 py-3 font-mono text-[12px] leading-relaxed text-text placeholder:text-text-4 focus:border-accent/70 focus:outline-none"
         />
 
         {segments.length > 0 && (
@@ -130,7 +130,7 @@ export default function ImportPage({ navigate }: { navigate: NavigateFn }) {
             <select
               value={me}
               onChange={(e) => setMe(e.target.value)}
-              className="w-full rounded-xl border border-border bg-white/[.06] px-3 py-2.5 text-[13px] text-text focus:border-accent focus:outline-none"
+              className="field"
             >
               <option value="">Not in the list</option>
               {speakers.map((n) => (
@@ -145,7 +145,7 @@ export default function ImportPage({ navigate }: { navigate: NavigateFn }) {
             <select
               value={templateId}
               onChange={(e) => setTemplateId(e.target.value)}
-              className="w-full rounded-xl border border-border bg-white/[.06] px-3 py-2.5 text-[13px] text-text focus:border-accent focus:outline-none"
+              className="field"
             >
               {TEMPLATE_OPTIONS.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -164,7 +164,7 @@ export default function ImportPage({ navigate }: { navigate: NavigateFn }) {
           <button
             onClick={() => void create()}
             disabled={segments.length === 0 || busy !== null}
-            className="btn-accent flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-[13px] font-semibold disabled:opacity-40"
+            className="btn-accent flex items-center gap-1.5 rounded-md px-4 py-2 text-[13px] font-medium disabled:opacity-40"
           >
             {busy ? <i className="ti ti-loader-2 animate-spin-slow text-[15px]" /> : <i className="ti ti-sparkles text-[15px]" />}
             {busy ?? 'Create notes'}
@@ -173,11 +173,11 @@ export default function ImportPage({ navigate }: { navigate: NavigateFn }) {
       </div>
 
       <div className="glass flex items-center gap-3 rounded-panel p-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[.06]">
+        <div className="flex h-9 w-9 items-center justify-center rounded-card bg-white/[.06]">
           <i className="ti ti-file-music text-[18px] text-text-3" />
         </div>
         <div className="flex-1">
-          <div className="font-display text-[15px] font-bold">Audio or video file</div>
+          <div className="font-display text-[15px] font-semibold">Audio or video file</div>
           <div className="text-[12px] text-text-3">Upload a recording (.mp3, .m4a, .mp4) and get notes.</div>
         </div>
         <SoonBadge />
