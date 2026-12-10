@@ -9,6 +9,24 @@ html {
 
 body {
   @apply bg-paper text-ink font-sans antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* One visible keyboard focus everywhere (mouse clicks stay clean). */
+:where(a, button, [role='button'], input, select, textarea):focus-visible {
+  outline: 2px solid #ff8f6b;
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 ::selection {
@@ -32,10 +50,10 @@ body {
     @apply btn border border-line bg-white/60 text-ink hover:bg-white;
   }
   .eyebrow {
-    @apply text-[13px] font-semibold uppercase tracking-[.14em] text-accent-ink;
+    @apply font-mono text-[12px] font-medium uppercase tracking-[.16em] text-accent-ink;
   }
   .h-section {
-    @apply font-display text-[34px] font-bold leading-[1.08] tracking-[-0.02em] sm:text-[44px];
+    @apply font-display text-[34px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[44px];
   }
   /* Long-form legal pages */
   .prose-legal h2 {
@@ -58,23 +76,24 @@ body {
 
 /* ── Dark landing (matches the app: frosted glass over a warm glow) ── */
 @layer components {
+  /* A flat panel: hairline border, a faint lift, no blur and no heavy shadow. */
   .glass-card {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025));
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 40px -18px rgba(0, 0, 0, 0.65);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
   }
   .glass-band {
-    background: rgba(255, 255, 255, 0.025);
+    background: rgba(255, 255, 255, 0.018);
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   .btn-glow {
     @apply btn text-night active:scale-[.98];
-    background: linear-gradient(180deg, #ff7a50 0%, #ff6a3d 55%, #f25a2c 100%);
-    box-shadow: 0 8px 24px -8px rgba(255, 106, 61, 0.6), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+    background: #ff6a3d;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset, 0 6px 18px -10px rgba(255, 106, 61, 0.7);
   }
   .btn-glow:hover {
-    filter: brightness(1.06);
+    background: #ff7a50;
   }
   .btn-soft {
     @apply btn text-t-1;
@@ -85,14 +104,24 @@ body {
     background: rgba(255, 255, 255, 0.11);
   }
   .h-dark {
-    @apply font-display text-[32px] font-bold leading-[1.08] tracking-[-0.02em] text-t-1 sm:text-[42px];
+    @apply font-display text-[32px] font-bold leading-[1.05] tracking-[-0.03em] text-t-1 sm:text-[44px];
+  }
+  /* Section label: "01 — How it works", in the mono voice. */
+  .label-dark {
+    @apply font-mono text-[12px] font-medium uppercase tracking-[.16em] text-t-3;
+  }
+  .label-dark b {
+    @apply font-medium text-accent-hi;
+  }
+  /* Thin rule used instead of boxes to separate content. */
+  .rule-dark {
+    border-color: rgba(255, 255, 255, 0.08);
   }
 }
 .night-glow {
   background-color: #0b0c0f;
   background-image:
-    radial-gradient(900px 620px at 0% -6%, rgba(255, 106, 61, 0.18), transparent 62%),
-    radial-gradient(760px 560px at 108% 4%, rgba(255, 150, 95, 0.09), transparent 60%);
+    radial-gradient(1100px 640px at 50% -12%, rgba(255, 106, 61, 0.13), transparent 64%);
   background-repeat: no-repeat;
 }
 

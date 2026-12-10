@@ -57,7 +57,7 @@ export function HardQuestionDemo({ clientLabel, hintLabel }: { clientLabel: stri
   const sayN = (t - hintAt - 900) * 0.055
   const fade = t > LOOP - 600
   return (
-    <div ref={ref} className="glass-card rounded-[20px] p-5" style={{ opacity: fade ? 0 : 1, transition: `opacity .6s ${ease}` }}>
+    <div ref={ref} className="glass-card rounded-panel p-5" style={{ opacity: fade ? 0 : 1, transition: `opacity .6s ${ease}` }}>
       <div className="flex items-center justify-between">
         <div className="text-[10px] font-semibold uppercase tracking-[.14em] text-accent-pale">{clientLabel}</div>
         <span className="flex items-center gap-1 text-[10px] text-t-3">
@@ -137,7 +137,7 @@ export function AskDemo({ askLabel }: { askLabel: string }) {
   const moved = t >= MOVE
   const answerOn = t >= THINK && t < OUT
   return (
-    <div ref={ref} className="glass-card rounded-[20px] p-5">
+    <div ref={ref} className="glass-card rounded-panel p-5">
       <div className="flex items-start gap-2">
         <span className="mt-0.5 flex h-4 w-4 flex-none items-center justify-center rounded-full bg-[#F5A524]/20 text-[10px] font-bold text-[#F5A524]">?</span>
         <div className="flex-1 text-[14px] font-medium leading-snug text-t-1">{ASK.q}</div>
@@ -221,7 +221,7 @@ export function ShareDemo({
   const x = t < 700 ? 88 : 10 + hop * 20
   const y = t < 700 ? 0 : 100
   return (
-    <div ref={ref} className="glass-card relative rounded-[20px] p-5">
+    <div ref={ref} className="glass-card relative rounded-panel p-5">
       <div className="flex items-center justify-between gap-2">
         <div className="font-display text-[15px] font-bold text-t-1">{title}</div>
         <span className="flex-none rounded-full bg-[#22C55E]/15 px-2 py-0.5 text-[11px] font-semibold text-[#22C55E]">{ready}</span>
@@ -369,15 +369,15 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
       return n
     })
   return (
-    <div className="mt-10 space-y-3">
+    <div className="mt-12 border-t border-white/[.08]">
       {items.map((f, i) => {
         const on = open.has(i)
         return (
-          <div key={f.q} className={`glass-card rounded-[14px] transition-colors duration-500 ${on ? 'border-accent/25' : ''}`}>
+          <div key={f.q} className="border-b border-white/[.08]">
             <button
               onClick={() => toggle(i)}
               aria-expanded={on}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-t-1"
+              className={`flex w-full items-center justify-between gap-4 py-5 text-left text-[16.5px] font-semibold transition-colors ${on ? 'text-t-1' : 'text-t-1/90 hover:text-t-1'}`}
             >
               {f.q}
               <span
@@ -389,7 +389,7 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
             </button>
             <Reveal open={on} ms={500}>
               <p
-                className="px-5 pb-5 text-[15px] leading-relaxed text-t-2"
+                className="max-w-[640px] pb-6 text-[15.5px] leading-relaxed text-t-2"
                 style={{ transform: on ? 'translateY(0)' : 'translateY(-6px)', transition: `transform .5s ${ease}` }}
               >
                 {f.a}

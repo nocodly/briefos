@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Inter } from 'next/font/google'
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google'
 import { SITE } from '@/lib/site'
 import { Hits } from '@/components/Hits'
 import { SendLink } from '@/components/SendLink'
@@ -9,6 +9,14 @@ const display = Bricolage_Grotesque({
   subsets: ['latin', 'latin-ext'],
   weight: ['600', '700', '800'],
   variable: '--font-display',
+  display: 'swap'
+})
+
+// Labels, numbers and timestamps: the precise, "live captions" voice of the brand.
+const mono = JetBrains_Mono({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
   display: 'swap'
 })
 
@@ -60,7 +68,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* The Spanish and Portuguese pages share this layout: set the page language before it paints. */}
         <script dangerouslySetInnerHTML={{ __html: "(function(p){document.documentElement.lang=p.indexOf('/es')===0?'es':p.indexOf('/pt')===0?'pt':'en'})(location.pathname)" }} />

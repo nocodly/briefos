@@ -28,11 +28,12 @@ function Check({ children }: { children: React.ReactNode }) {
   )
 }
 
-function SectionHead({ title, sub }: { title: string; sub?: string }) {
+function SectionHead({ title, sub, label, left }: { title: string; sub?: string; label?: string; left?: boolean }) {
   return (
-    <div className="text-center">
+    <div className={left ? 'max-w-3xl' : 'text-center'}>
+      {label && <p className="label-dark mb-4 !text-accent-hi">{label}</p>}
       <h2 className="h-dark">{title}</h2>
-      {sub && <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-relaxed text-t-2">{sub}</p>}
+      {sub && <p className={`mt-4 max-w-2xl text-[16.5px] leading-relaxed text-t-2 ${left ? '' : 'mx-auto'}`}>{sub}</p>}
     </div>
   )
 }
@@ -49,7 +50,7 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
       <header className="sticky top-0 z-40 border-b border-white/[.06] bg-night/80 backdrop-blur">
         <nav className="container-x flex h-16 items-center justify-between gap-3">
           <Link href={home} aria-label="Minutama home">
-            <Logo />
+            <Logo dark />
           </Link>
           <div className="hidden items-center gap-7 whitespace-nowrap text-[14px] font-medium text-t-2 lg:flex">
             <a href="#how" className="hover:text-t-1">{s.nav.how}</a>
@@ -70,7 +71,7 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
                 </Link>
               ))}
             </div>
-            <a href={SITE.downloadUrl} className="btn-glow !px-4 !py-2 text-[14px]">
+            <a href={SITE.downloadUrl} aria-label={s.nav.download} className="btn-glow !px-4 !py-2 text-[14px]">
               <WindowsIcon /> <span className="hidden whitespace-nowrap sm:inline">{s.nav.download}</span>
             </a>
           </div>
@@ -110,39 +111,25 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
 
           <p className="mx-auto mt-6 max-w-[640px] text-[17px] leading-relaxed text-t-2 sm:text-[18.5px]">{s.hero2.sub}</p>
 
-          {/* CTA pill (like an input with a button) */}
-          <div className="mx-auto mt-8 flex max-w-[560px] items-center gap-2 rounded-full border border-white/10 bg-white/[.04] p-1.5 shadow sm:pl-5-[0_10px_40px_-15px_rgba(0,0,0,.8)]">
-            <WindowsIcon className="hidden h-4 w-4 flex-none text-t-3 sm:block" />
-            <span className="hidden min-w-0 flex-1 truncate text-left text-[14px] text-t-3 sm:block sm:text-[15px]">{s.hero2.pillText}</span>
-            <a href={SITE.downloadUrl} className="btn-glow flex-1 whitespace-nowrap px-5 py-3 text-[14px] sm:flex-none sm:px-6 sm:text-[15px]">
-              {s.hero2.pillCta} <Icon name="arrow" className="h-4 w-4" />
+          {/* Two clear actions: install, or try it in the browser first */}
+          <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <a href={SITE.downloadUrl} className="btn-glow whitespace-nowrap px-6 py-3.5 text-[15px]">
+              <WindowsIcon /> {s.hero2.pillCta}
             </a>
-          </div>
-
-          <p className="mt-4 flex items-center justify-center gap-2 text-[13.5px] text-t-3">
-            <Icon name="shield" className="h-4 w-4 flex-none text-accent-hi" />
-            {s.hero2.trust}
-          </p>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <span className="glass-card flex items-center gap-2.5 rounded-xl px-3 py-2">
-              <span className="flex -space-x-1.5">
-                {['UK', 'ES', 'PT', 'HI', 'TR', 'AR'].map((code) => (
-                  <span key={code} className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-night bg-night-3 text-[9.5px] font-bold text-accent-pale">
-                    {code}
-                  </span>
-                ))}
-              </span>
-              <span className="text-[13px] text-t-2">{s.hero2.langsChip}</span>
-            </span>
-            <TryCallButton copy={s.tryCall} defaultLang="es" className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-accent-hi hover:bg-white/[.05]">
-              <Icon name="phone" className="h-4 w-4" /> {s.tryCall.heroButton}
+            <TryCallButton copy={s.tryCall} defaultLang="es" className="btn-soft whitespace-nowrap px-6 py-3.5 text-[15px]">
+              <Icon name="phone" className="h-4 w-4 text-accent-hi" /> {s.tryCall.heroButton}
             </TryCallButton>
           </div>
 
+          <p className="mx-auto mt-5 font-mono text-[11px] uppercase tracking-[.04em] text-t-3 sm:text-[11.5px] sm:tracking-[.1em]">{s.hero2.pillText}</p>
+          <p className="mx-auto mt-2.5 max-w-[340px] text-[13.5px] text-t-2 sm:max-w-none">
+            <Icon name="shield" className="mr-1.5 inline h-4 w-4 -translate-y-px text-accent-hi" />
+            {s.hero2.trust}
+          </p>
+
           {/* The product at work: a client call with Minutama on top */}
           <div className="relative mx-auto mt-12 max-w-[620px] text-left lg:[zoom:1.32]">
-            <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[40px] bg-[radial-gradient(closest-side,rgba(255,106,61,.22),transparent)]" />
+            <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[40px] bg-[radial-gradient(closest-side,rgba(255,106,61,.14),transparent)]" />
             <HeroVideo
               labels={s.video}
               answer="Un webhook es un aviso de Stripe a tu servidor cuando un pago se completa. Di: “I’d add a Stripe webhook that confirms each booking as soon as the payment succeeds.”"
@@ -152,11 +139,12 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
 
         {/* ── Works with ── */}
         <div className="container-x">
-          <div className="glass-card marquee overflow-hidden rounded-[18px] py-5">
-            <div className="flex w-max animate-marquee items-center gap-12 pr-12">
+          <p className="label-dark text-center">{s.works}</p>
+          <div className="marquee mt-6 overflow-hidden border-y border-white/[.06] py-6">
+            <div className="flex w-max animate-marquee items-center gap-14 pr-14">
               {[...BRANDS, ...BRANDS].map((b, i) => (
-                <span key={`${b.name}${i}`} className="flex items-center gap-2.5 text-t-2" aria-hidden={i >= BRANDS.length}>
-                  <svg viewBox="0 0 24 24" className="h-6 w-6 flex-none" fill="currentColor" aria-hidden="true">
+                <span key={`${b.name}${i}`} className="flex items-center gap-2.5 text-t-3" aria-hidden={i >= BRANDS.length}>
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 flex-none" fill="currentColor" aria-hidden="true">
                     <path d={b.path} />
                   </svg>
                   <span className="whitespace-nowrap text-[15px] font-semibold">{b.name}</span>
@@ -164,23 +152,15 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
               ))}
             </div>
           </div>
-          <p className="mt-3 text-center text-[13px] text-t-3">{s.works}</p>
         </div>
 
         {/* ── Problems ── */}
-        <section className="container-x py-20">
-          <SectionHead title={c.problems.title} sub={s.problemsSub} />
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {[
-              { ...c.problems.items[0], icon: 'bolt' },
-              { ...c.problems.items[1], icon: 'book' },
-              { ...c.problems.items[5], icon: 'moon' }
-            ].map((p) => (
-              <div key={p.title} className="glass-card rounded-[20px] p-7 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent/15 text-accent-hi">
-                  <Icon name={p.icon} className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 font-display text-[19px] font-bold">{p.title}</h3>
+        <section className="container-x py-24">
+          <SectionHead title={c.problems.title} sub={s.problemsSub} left />
+          <div className="mt-14 grid gap-x-10 gap-y-10 md:grid-cols-3">
+            {[c.problems.items[0], c.problems.items[1], c.problems.items[5]].map((p) => (
+              <div key={p.title} className="border-t border-white/[.1] pt-6 [&:first-child]:border-accent/60">
+                <h3 className="font-display text-[21px] font-bold tracking-[-0.01em]">{p.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-t-2">{p.text}</p>
               </div>
             ))}
@@ -211,11 +191,11 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
 
         {/* ── Try a call now (no install) ── */}
         <section id="try" className="container-x scroll-mt-20 pt-20">
-          <div className="relative overflow-hidden rounded-[26px] border border-accent/30 bg-[radial-gradient(600px_300px_at_85%_0%,rgba(255,106,61,.22),transparent_70%)] p-6 sm:p-10">
+          <div className="relative overflow-hidden rounded-panel border border-white/[.08] bg-[radial-gradient(560px_280px_at_85%_0%,rgba(255,106,61,.14),transparent_70%)] p-6 sm:p-10 lg:p-12">
             <div className="grid items-center gap-8 md:grid-cols-[1.25fr_1fr]">
               <div>
-                <p className="eyebrow !text-accent-hi">{s.tryCall.eyebrow}</p>
-                <h2 className="mt-3 font-display text-[28px] font-bold leading-[1.1] tracking-[-0.02em] sm:text-[36px]">{s.tryCall.sectionTitle}</h2>
+                <p className="label-dark !text-accent-hi">{s.tryCall.eyebrow}</p>
+                <h2 className="mt-4 font-display text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[38px]">{s.tryCall.sectionTitle}</h2>
                 <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-t-2">{s.tryCall.sectionSub}</p>
                 <ul className="mt-5 space-y-2.5 text-[15px] text-t-2">
                   {s.tryCall.points.map((x) => (
@@ -227,7 +207,7 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
                 </TryCallButton>
               </div>
               {/* Anna's card */}
-              <div className="glass-card mx-auto w-full max-w-sm rounded-[22px] p-5">
+              <div className="glass-card mx-auto w-full max-w-sm rounded-panel p-5">
                 <div className="flex items-center gap-3">
                   <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,#FFB088,#FF6A3D)] font-display text-[18px] font-bold text-white shadow-[0_0_0_4px_rgba(34,197,94,.35)]">
                     AW
@@ -260,24 +240,25 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
         </section>
 
         {/* ── 3 steps ── */}
-        <section id="how" className="container-x scroll-mt-20 py-20">
-          <SectionHead title={s.steps.title} sub={s.steps.sub} />
-          <div className="relative mt-12 grid gap-10 md:grid-cols-3">
-            <div className="absolute left-[16.6%] right-[16.6%] top-7 hidden h-px bg-white/10 md:block" />
+        <section id="how" className="container-x scroll-mt-20 py-24">
+          <SectionHead title={s.steps.title} sub={s.steps.sub} left />
+          <ol className="mt-14 grid gap-x-10 gap-y-10 md:grid-cols-3">
             {s.steps.items.map((st, i) => (
-              <div key={st.title} className="relative text-center">
-                <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-night-3 text-accent-hi">
-                  <Icon name={['cursor', 'gear', 'done'][i]} className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 font-display text-[18px] font-bold">{st.title}</h3>
-                <p className="mx-auto mt-1.5 max-w-[260px] text-[14.5px] leading-relaxed text-t-2">{st.text}</p>
-              </div>
+              <li key={st.title} className="border-t border-white/[.1] pt-6">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[12px] text-accent-hi">0{i + 1}</span>
+                  <Icon name={['cursor', 'gear', 'done'][i]} className="h-5 w-5 text-t-3" />
+                </div>
+                <h3 className="mt-3 font-display text-[21px] font-bold tracking-[-0.01em]">{st.title}</h3>
+                <p className="mt-2 max-w-[300px] text-[15px] leading-relaxed text-t-2">{st.text}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
         {/* ── Features (zig-zag) ── */}
-        <section id="features" className="container-x scroll-mt-20 space-y-16 pb-20">
+        <section id="features" className="container-x scroll-mt-20 space-y-20 pb-24">
+          <p className="label-dark -mb-8 !text-accent-hi">{s.nav.features}</p>
           {s.features.map((f, i) => {
             const pic =
               i === 0 ? (
@@ -295,11 +276,11 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
                 />
               )
             return (
-              <div key={f.title} className="grid items-center gap-10 md:grid-cols-2">
+              <div key={f.title} className="grid items-center gap-10 md:grid-cols-2 lg:gap-16">
                 <div className={i === 1 ? 'md:order-2' : ''}>{pic}</div>
                 <div className={i === 1 ? 'md:order-1' : ''}>
-                  <h3 className="font-display text-[26px] font-bold leading-tight">{f.title}</h3>
-                  <ul className="mt-5 space-y-3 text-[15px] text-t-2">
+                  <h3 className="font-display text-[28px] font-bold leading-[1.1] tracking-[-0.02em]">{f.title}</h3>
+                  <ul className="mt-5 space-y-3 text-[15.5px] text-t-2">
                     {f.checks.map((x) => (
                       <Check key={x}>{x}</Check>
                     ))}
@@ -321,32 +302,26 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
             <SectionHead title={s.examples.title} sub={s.examples.sub} />
             <div className="mt-12 grid gap-5 md:grid-cols-3">
               {s.examples.cards.map((x) => (
-                <div key={x.q} className="glass-card rounded-[20px] p-6">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-night-3 font-display font-bold text-accent-pale">{x.who}</span>
-                    <Icon name="quote" className="h-5 w-5 text-accent-hi" />
-                  </div>
-                  <p className="mt-3 text-[15px] font-medium leading-snug text-t-1">“{x.q}”</p>
-                  <p className="mt-2 text-[13.5px] leading-snug text-t-2">{x.a}</p>
-                  <p className="mt-4 text-[12px] font-medium uppercase tracking-[.1em] text-t-3">
+                <div key={x.q} className="glass-card flex flex-col rounded-panel p-6">
+                  <p className="text-[16px] font-medium leading-snug text-t-1">“{x.q}”</p>
+                  <p className="mt-3 flex-1 text-[14px] leading-relaxed text-t-2">{x.a}</p>
+                  <p className="mt-5 flex items-center gap-2.5 border-t border-white/[.07] pt-4 font-mono text-[11.5px] uppercase tracking-[.1em] text-t-3">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/[.07] font-display text-[11px] font-bold normal-case tracking-normal text-accent-pale">{x.who}</span>
                     {s.examples.label} · {x.role}
                   </p>
                 </div>
               ))}
             </div>
-            <div className="glass-card mt-5 grid items-center gap-6 rounded-[20px] p-5 sm:grid-cols-3 lg:grid-cols-[1.1fr_1fr_1fr_1fr]">
-              <div className="rounded-xl bg-night-3 p-4 text-[12.5px] sm:col-span-3 lg:col-span-1">
+            <div className="mt-14 grid items-center gap-8 border-t border-white/[.08] pt-10 sm:grid-cols-3 lg:grid-cols-[1.1fr_1fr_1fr_1fr]">
+              <div className="rounded-xl border border-white/[.07] bg-night-3 p-4 text-[12.5px] sm:col-span-3 lg:col-span-1">
                 <div className="text-t-3">{s.video.client}</div>
                 <div className="font-medium text-t-1">Could you send the estimate by Friday?</div>
                 <div className="text-[#8FD8F7]">¿Podrías enviar el presupuesto el viernes?</div>
               </div>
               {s.examples.facts.map(([n, l]) => (
-                <div key={l} className="flex items-center gap-3 sm:justify-center">
-                  <Icon name="bars" className="h-7 w-7 flex-none text-accent-hi" />
-                  <div>
-                    <div className="font-display text-[26px] font-extrabold leading-none text-t-1">{n}</div>
-                    <div className="mt-1 text-[12.5px] leading-snug text-t-3">{l}</div>
-                  </div>
+                <div key={l} className="sm:text-center lg:border-l lg:border-white/[.08] lg:pl-6 lg:text-left">
+                  <div className="font-display text-[40px] font-bold leading-none tracking-[-0.03em] text-t-1">{n}</div>
+                  <div className="mt-2 max-w-[180px] text-[13px] leading-snug text-t-3 sm:mx-auto lg:mx-0">{l}</div>
                 </div>
               ))}
             </div>
@@ -354,17 +329,17 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
         </section>
 
         {/* ── Pricing ── */}
-        <section id="pricing" className="container-x scroll-mt-20 py-20">
-          <SectionHead title={c.pricing.title} sub={c.pricing.sub} />
+        <section id="pricing" className="container-x scroll-mt-20 py-24">
+          <SectionHead title={c.pricing.title} sub={c.pricing.sub} label={s.nav.pricing} />
           <Pricing downloadUrl={SITE.downloadUrl} copy={c.pricing} />
         </section>
 
         {/* ── Trust strip ── */}
         <div className="container-x">
-          <div className="glass-card grid gap-5 rounded-[18px] px-6 py-5 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-white/10">
+          <div className="grid gap-6 border-y border-white/[.08] py-8 sm:grid-cols-2 lg:grid-cols-4">
             {s.trust.map(([title, text], i) => (
-              <div key={title} className="flex items-center gap-3 lg:justify-center lg:px-2">
-                <Icon name={['shield', 'refresh', 'lock', 'headset'][i]} className="h-6 w-6 flex-none text-accent-hi" />
+              <div key={title} className="flex items-start gap-3">
+                <Icon name={['shield', 'refresh', 'lock', 'headset'][i]} className="mt-0.5 h-5 w-5 flex-none text-accent-hi" />
                 <div>
                   <div className="text-[14px] font-semibold text-t-1">{title}</div>
                   <div className="text-[12.5px] text-t-3">{text}</div>
@@ -375,18 +350,18 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
         </div>
 
         {/* ── FAQ ── */}
-        <section id="faq" className="container-x max-w-3xl scroll-mt-20 py-20">
+        <section id="faq" className="container-x max-w-3xl scroll-mt-20 py-24">
           <SectionHead title={s.faqTitle} />
           <Faq items={faq} />
         </section>
 
         {/* ── CTA band ── */}
         <section className="container-x pb-16">
-          <div className="relative overflow-hidden rounded-[24px] border border-accent/30 bg-[linear-gradient(110deg,rgba(255,106,61,.22),rgba(255,106,61,.06)_55%,rgba(255,150,95,.18))] px-7 py-9 sm:px-10">
-            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div className="relative overflow-hidden rounded-panel border border-white/[.08] bg-night-2 bg-[radial-gradient(700px_260px_at_100%_100%,rgba(255,106,61,.16),transparent_70%)] px-7 py-10 sm:px-12 sm:py-12">
+            <div className="flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center">
               <div>
-                <h2 className="font-display text-[28px] font-bold leading-tight sm:text-[32px]">{c.final.title}</h2>
-                <p className="mt-2 text-[15.5px] text-t-2">{c.final.sub}</p>
+                <h2 className="font-display text-[30px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[38px]">{c.final.title}</h2>
+                <p className="mt-3 text-[16px] text-t-2">{c.final.sub}</p>
               </div>
               <a href={SITE.downloadUrl} className="btn-glow flex-none whitespace-nowrap px-5 py-3 text-[14px] sm:px-7 sm:py-3.5 sm:text-[15.5px]">
                 <WindowsIcon className="h-4 w-4 flex-none" /> {c.final.cta}
@@ -399,7 +374,7 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
       {/* ── Footer ── */}
       <footer className="border-t border-white/[.06]">
         <div className="container-x flex flex-col items-center justify-between gap-5 py-8 text-[13.5px] text-t-3 md:flex-row">
-          <Logo />
+          <Logo dark />
           <div className="flex flex-wrap justify-center gap-x-7 md:gap-y-2">
             <Link href={s.footer.glossaryHref} className="inline-flex min-h-11 items-center hover:text-t-1 md:min-h-0">{s.footer.glossary}</Link>
             <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-t-1 md:min-h-0">{s.footer.privacy}</Link>

@@ -26,23 +26,23 @@ export function Pricing({ downloadUrl, copy }: { downloadUrl: string; copy: Pric
           ))}
         </div>
       </div>
-      <div className="mx-auto mt-9 grid max-w-5xl gap-5 md:grid-cols-3">
+      <div className="mx-auto mt-10 grid max-w-md gap-5 lg:max-w-5xl lg:grid-cols-3">
         {plans.map(({ key, c, price, per, note, featured }) => (
           <div
             key={key}
-            className={`relative flex flex-col rounded-[20px] p-7 ${
-              featured ? 'border-2 border-accent bg-accent/[.08] shadow-[0_20px_60px_-25px_rgba(255,106,61,.55)]' : 'glass-card'
+            className={`relative flex flex-col rounded-panel p-7 ${
+              featured ? 'border border-accent/70 bg-[linear-gradient(180deg,rgba(255,106,61,.1),rgba(255,106,61,.03))] shadow-[0_0_0_4px_rgba(255,106,61,.06)]' : 'glass-card'
             }`}
           >
             {featured && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-night">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[.08em] text-night">
                 {copy.popular}
               </span>
             )}
             <div className="text-center">
               <div className="font-display text-[20px] font-bold text-t-1">{c.name}</div>
               <div className="mt-1 flex items-baseline justify-center gap-1">
-                <span className="font-display text-[38px] font-extrabold text-t-1">{price}</span>
+                <span className="font-display text-[44px] font-bold tracking-[-0.03em] text-t-1">{price}</span>
                 <span className="text-[14px] text-t-3">{per}</span>
               </div>
               <p className="min-h-[18px] text-[12.5px] text-accent-hi">{note}</p>

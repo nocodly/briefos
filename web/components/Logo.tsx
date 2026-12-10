@@ -17,12 +17,16 @@ export function LogoMark({ size = 28, className = '' }: { size?: number; classNa
   )
 }
 
-export function Logo({ className = '' }: { className?: string }) {
+export function Logo({ className = '', dark = false }: { className?: string; dark?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark />
       <span className="font-display text-[19px] font-bold tracking-[-0.02em]">Minutama</span>
-      <span className="hidden rounded-full bg-accent-soft px-1.5 py-0.5 text-[10px] min-[420px]:inline-block font-semibold uppercase tracking-[.1em] text-accent-ink">
+      <span
+        className={`hidden rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[.12em] min-[420px]:inline-block ${
+          dark ? 'border border-accent/30 text-accent-hi' : 'bg-accent-soft text-accent-ink'
+        }`}
+      >
         Agent
       </span>
     </span>

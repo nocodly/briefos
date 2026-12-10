@@ -21,7 +21,7 @@ export default {
         'night-3': '#17181D', //  solid panels
         't-1': '#F3F1EC', //      primary text on dark
         't-2': '#B4B1AB', //      secondary text on dark
-        't-3': '#807D78', //      muted text on dark
+        't-3': '#8C8984', //      muted text on dark (AA on night)
         'accent-hi': '#FF8F6B', // accent text on dark
         'accent-pale': '#FFC9B3',
         me: '#E8F0FF', //         "You" transcript bubbles
@@ -29,10 +29,12 @@ export default {
       },
       fontFamily: {
         display: ['var(--font-display)', 'system-ui', 'sans-serif'],
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif']
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'monospace']
       },
       borderRadius: {
-        xl2: '20px'
+        xl2: '16px',
+        panel: '16px' //          every card and panel on the dark landing
       },
       boxShadow: {
         window: '0 1px 2px rgba(21,23,28,.06), 0 24px 60px -20px rgba(21,23,28,.25)'
