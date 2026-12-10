@@ -64,7 +64,7 @@ for (const [s, from] of [['ig', 'instagram'], ['tt', 'tiktok'], ['yt', 'youtube'
 
 // ---------------------------------------------------------------- server functions (alive, and refuse what they must)
 const anon = await req(`${SITE}/`).then((r) => /sb_publishable_[A-Za-z0-9_-]+|eyJ[\w-]+\.[\w-]+\.[\w-]+/.exec(r.text)?.[0])
-const signedIn = ['checkout', 'billing-portal', 'meeting-start', 'ask-ai', 'suggest-reply', 'enhance-notes', 'live-session', 'period-report', 'transcribe-chunk', 'translate-line', 'demo-call', 'feedback', 'track']
+const signedIn = ['checkout', 'billing-portal', 'meeting-start', 'ask-ai', 'suggest-reply', 'enhance-notes', 'live-session', 'period-report', 'transcribe-chunk', 'translate-line', 'demo-call', 'feedback', 'track', 'profile-facts']
 for (const f of signedIn) {
   const r = await req(`${FN}/${f}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(anon ? { Authorization: `Bearer ${anon}`, apikey: anon } : {}) }, body: '{}' })
   ok('Server', `function ${f}`, r.status === 401, `${r.status || r.error} · ${r.ms} ms (401 = alive, asks to sign in)`)
