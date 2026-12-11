@@ -135,7 +135,7 @@ export default function TaskShare({ task, compact = false }: { task: ShareableTa
         </div>
       )}
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-1 w-[230px] rounded-xl border border-border bg-[#17181C] p-1 shadow-xl animate-fade-up">
+        <div className="absolute right-0 top-full z-30 mt-1 w-[230px] rounded-card border border-border bg-[#17181C] p-1 shadow-xl animate-fade-up">
           {task.dueDate || task.deadline ? (
             <div className="px-2.5 pb-1 pt-1.5 text-[10.5px] text-text-3">
               <i className="ti ti-calendar text-[11px]" /> {dateLabel(task)}

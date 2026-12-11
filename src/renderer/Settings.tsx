@@ -135,17 +135,16 @@ export default function Settings({ navigate }: { navigate: NavigateFn }) {
 
   return (
     <div className="min-h-screen font-body text-text">
-      <div className="px-8 pt-5 pb-2 flex items-center justify-between">
-        <h1 className="font-display font-extrabold text-[24px] text-text">Settings</h1>
-        <button
-          onClick={() => navigate('dashboard')}
-          className="text-text-3 hover:text-text-2 hover:bg-bg-2 rounded-lg px-3 py-2 text-[12px] flex items-center gap-1.5 transition-all"
-        >
-          <i className="ti ti-arrow-left text-[14px]" /> Back
-        </button>
+      <div className="mx-auto max-w-[680px] px-8 pt-8">
+        <div className="flex items-end justify-between border-b border-border-soft pb-4">
+          <h1 className="font-display text-[20px] font-semibold tracking-[-0.015em] text-text">Settings</h1>
+          <button onClick={() => navigate('dashboard')} className="btn-ghost -mr-2.5">
+            <i className="ti ti-arrow-left text-[14px]" /> Back
+          </button>
+        </div>
       </div>
 
-      <div className="max-w-[680px] mx-auto p-8 space-y-5">
+      <div className="mx-auto max-w-[680px] space-y-6 px-8 pb-12 pt-4">
         {error && (
           <div className="text-[12px] text-red bg-red-soft border border-red/20 rounded-lg px-3 py-2">{error}</div>
         )}
@@ -174,12 +173,12 @@ export default function Settings({ navigate }: { navigate: NavigateFn }) {
         <Panel title="During calls" icon="sparkles" desc="What the capsule shows while you talk.">
           <button
             onClick={() => navigate('profile')}
-            className="flex w-full items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-left transition-all hover:bg-bg-2"
+            className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-white/[.04]"
           >
-            <i className="ti ti-id-badge-2 text-[17px] text-accent" />
+            <i className="ti ti-id-badge-2 text-[16px] text-text-3" />
             <span className="flex-1">
-              <span className="block text-[12.5px] font-medium text-text">About you</span>
-              <span className="block text-[11px] text-text-3">
+              <span className="block text-[13px] text-text">About you</span>
+              <span className="block text-[12px] text-text-3">
                 {s.aboutMe ? 'Your profile and the facts cards use for “what to say”' : 'Add your CV, projects and numbers — cards use them for “what to say”'}
               </span>
             </span>
@@ -197,7 +196,7 @@ export default function Settings({ navigate }: { navigate: NavigateFn }) {
         <Panel title="Recording" icon="microphone" desc="Minutama records your microphone and your computer's audio — no bot joins the call, no drivers needed.">
           <Text label="Start / stop hotkey" value={s.hotkeyRecord.replace(/CmdOrCtrl|CommandOrControl/gi, 'Ctrl')} saved={saved === 'hotkeyRecord'} onSave={(v) => set('hotkeyRecord', v)} placeholder="Ctrl+Shift+B" mono />
           <Toggle label="Launch at startup" value={s.launchAtStartup} onSave={(v) => set('launchAtStartup', v)} />
-          <p className="text-[11px] text-text-3">Tip: use headphones for the cleanest "You / Them" separation.</p>
+          <p className="text-[12px] text-text-3">Tip: use headphones for the cleanest "You / Them" separation.</p>
         </Panel>
 
         <Panel title="Data" icon="database" desc="Notes and transcripts are stored on this computer. Audio is never kept.">
@@ -205,7 +204,7 @@ export default function Settings({ navigate }: { navigate: NavigateFn }) {
         </Panel>
 
         <Panel title="Advanced" icon="adjustments" desc="Optional extras. You don't need them for calls.">
-          <div className="grid gap-2">
+          <div className="-mx-2 -my-1">
             {(
               [
                 ['agent', 'robot', 'Coding agent', 'Send tasks from calls to Claude Code or Codex'],
@@ -216,12 +215,12 @@ export default function Settings({ navigate }: { navigate: NavigateFn }) {
               <button
                 key={to}
                 onClick={() => navigate(to)}
-                className="flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-left hover:bg-bg-2 transition-all"
+                className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-white/[.04]"
               >
-                <i className={`ti ti-${icon} text-[17px] text-text-3`} />
+                <i className={`ti ti-${icon} text-[16px] text-text-3`} />
                 <span className="flex-1">
-                  <span className="block text-[12.5px] font-medium text-text">{title}</span>
-                  <span className="block text-[11px] text-text-3">{desc}</span>
+                  <span className="block text-[13px] text-text">{title}</span>
+                  <span className="block text-[12px] text-text-3">{desc}</span>
                 </span>
                 <i className="ti ti-chevron-right text-[14px] text-text-4" />
               </button>
@@ -252,7 +251,7 @@ function PlanCard({ usage, onError }: { usage: UsageInfo | null; onError: (m: st
   return (
     <div className="space-y-4">
       <div>
-        <div className="font-display text-[18px] font-bold text-text">{name}</div>
+        <div className="font-display text-[18px] font-semibold text-text">{name}</div>
         <div className="mt-0.5 text-[12px] text-text-3">
           {usage.tier === 'free'
             ? '3 hours a month, calls up to 60 min'
@@ -294,7 +293,7 @@ function PlanCard({ usage, onError }: { usage: UsageInfo | null; onError: (m: st
 
       {usage.tier !== 'max' && (
         <div>
-          <div className="mb-2.5 inline-flex rounded-xl border border-border bg-white/[.04] p-1 text-[12px] font-semibold">
+          <div className="mb-2.5 inline-flex rounded-md border border-border bg-white/[.03] p-0.5 text-[12px] font-medium">
             {[false, true].map((y) => (
               <button
                 key={String(y)}
@@ -307,13 +306,13 @@ function PlanCard({ usage, onError }: { usage: UsageInfo | null; onError: (m: st
           </div>
           <div className="flex flex-wrap gap-2">
             {(usage.tier === 'free' || onTrial) && (
-              <button onClick={() => void go(pro)} className="btn-accent rounded-xl px-4 py-2 text-[13px] font-semibold">
+              <button onClick={() => void go(pro)} className="btn-accent inline-flex h-8 items-center rounded-md px-3 text-[13px] font-medium">
                 <i className="ti ti-crown text-[15px]" /> Pro — {PRICES[pro]} · 15 h a month
               </button>
             )}
             <button
               onClick={() => void go(max)}
-              className={`${usage.tier === 'free' ? 'border border-border bg-white/[.06] text-text hover:border-accent/50' : 'btn-accent'} rounded-xl px-4 py-2 text-[13px] font-semibold`}
+              className={`${usage.tier === 'free' ? 'btn-secondary' : 'btn-accent inline-flex h-8 items-center px-3 text-[13px] font-medium'} rounded-md`}
             >
               Pro Max — {PRICES[max]} · 60 h a month
             </button>
@@ -329,7 +328,7 @@ function PlanCard({ usage, onError }: { usage: UsageInfo | null; onError: (m: st
               <button
                 key={p.kind}
                 onClick={() => void go(p.kind)}
-                className="rounded-xl border border-border bg-white/[.06] px-4 py-2 text-[13px] font-semibold text-text hover:border-accent/50"
+                className="btn-secondary"
               >
                 +{p.hours} h — {PRICES[p.kind]}
               </button>
@@ -341,7 +340,7 @@ function PlanCard({ usage, onError }: { usage: UsageInfo | null; onError: (m: st
       {paid && (
         <button
           onClick={() => void openBillingPortal().catch((e) => onError((e as Error).message))}
-          className="rounded-xl border border-border bg-white/[.06] px-4 py-2 text-[13px] font-semibold text-text hover:border-accent/50"
+          className="btn-secondary"
         >
           <i className="ti ti-settings text-[14px]" /> Manage or cancel subscription
         </button>
@@ -391,7 +390,7 @@ export function AgentsSettings({
           return (
             <div
               key={id}
-              className={`rounded-xl border p-3.5 transition-all ${selected ? 'border-accent bg-accent-soft/60' : 'border-border bg-white/[.06]'}`}
+              className={`rounded-card border p-3.5 ${selected ? 'border-accent/60 bg-accent-soft/40' : 'border-border bg-white/[.02]'}`}
             >
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[13px] flex-1">{AGENT_NAMES[id]}</span>
@@ -409,7 +408,7 @@ export function AgentsSettings({
                   <button
                     onClick={() => onProvider(id)}
                     disabled={selected}
-                    className={`rounded-lg px-2.5 py-1.5 text-[11.5px] font-semibold ${selected ? 'bg-white/[.06] text-accent-ink' : 'btn-accent'}`}
+                    className={`rounded-md px-2.5 py-1.5 text-[11.5px] font-medium ${selected ? 'bg-white/[.06] text-accent-ink' : 'btn-accent'}`}
                   >
                     {selected ? 'Default agent' : 'Use this agent'}
                   </button>
@@ -441,7 +440,7 @@ export function AgentsSettings({
         </button>
       </div>
 
-      <div className="rounded-xl border border-border bg-white/[.06] p-3">
+      <div className="rounded-card border border-border-soft bg-white/[.02] p-3">
         <div className="text-[12px] font-medium text-text mb-2">What the agent may do</div>
         {([
           ['safe', 'Ask first (recommended)', 'Reads and drafts. Anything else follows the permissions you set in Claude Code / Codex.'],
@@ -465,15 +464,12 @@ function UpdateBanner({ updater }: { updater: ReturnType<typeof useUpdater> }) {
 
   if (state === 'idle') {
     return (
-      <div className="flex items-center justify-between glass rounded-xl px-4 py-3">
-        <div className="flex items-center gap-2 text-[12px] text-text-3">
-          <i className="ti ti-refresh text-[15px] text-accent" />
-          Check for app updates
+      <div className="flex items-center justify-between glass rounded-panel px-4 py-3">
+        <div className="flex items-center gap-2 text-[13px] text-text-2">
+          <i className="ti ti-refresh text-[15px] text-text-3" />
+          App updates
         </div>
-        <button
-          onClick={check}
-          className="text-[12px] font-medium text-accent hover:text-accent-ink bg-accent-soft hover:bg-accent-soft/80 px-3 py-1.5 rounded-lg transition-all"
-        >
+        <button onClick={check} className="btn-secondary !h-7 !text-[12px]">
           Check now
         </button>
       </div>
@@ -482,7 +478,7 @@ function UpdateBanner({ updater }: { updater: ReturnType<typeof useUpdater> }) {
 
   if (state === 'checking') {
     return (
-      <div className="flex items-center gap-2 glass rounded-xl px-4 py-3 text-[12px] text-text-3">
+      <div className="flex items-center gap-2 glass rounded-panel px-4 py-3 text-[12px] text-text-3">
         <i className="ti ti-loader-2 animate-spin-slow text-[15px] text-accent" />
         Checking for updates…
       </div>
@@ -491,7 +487,7 @@ function UpdateBanner({ updater }: { updater: ReturnType<typeof useUpdater> }) {
 
   if (state === 'none') {
     return (
-      <div className="flex items-center justify-between glass rounded-xl px-4 py-3">
+      <div className="flex items-center justify-between glass rounded-panel px-4 py-3">
         <div className="flex items-center gap-2 text-[12px] text-green">
           <i className="ti ti-circle-check text-[15px]" />
           You're on the latest version
@@ -572,27 +568,24 @@ export function Panel({
   children: React.ReactNode
 }) {
   return (
-    <div className="glass rounded-panel overflow-hidden">
-      <div className="px-[18px] py-3.5 border-b border-border-soft bg-bg flex items-center gap-2">
-        <div className="w-7 h-7 rounded-lg bg-accent-soft flex items-center justify-center">
-          <i className={`ti ti-${icon} text-[15px] text-accent`} />
-        </div>
+    <section className="pt-2" data-icon={icon}>
+      <div className="mb-3">
         <div>
-          <div className="text-[13px] font-semibold text-text">{title}</div>
-          {desc && <div className="text-[11px] text-text-3">{desc}</div>}
+          <h2 className="text-[14px] font-semibold text-text">{title}</h2>
+          {desc && <p className="mt-0.5 text-[12px] leading-relaxed text-text-3">{desc}</p>}
         </div>
       </div>
-      <div className="p-[18px] space-y-3.5">{children}</div>
-    </div>
+      <div className="glass rounded-panel space-y-4 p-4">{children}</div>
+    </section>
   )
 }
 
 function Label({ children, saved }: { children: React.ReactNode; saved?: boolean }) {
   return (
-    <label className="flex items-center gap-1.5 text-[12px] font-medium text-text mb-1">
+    <label className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-text-2">
       {children}
       {saved && (
-        <span className="text-[10px] text-green flex items-center gap-0.5">
+        <span className="text-[11px] text-green flex items-center gap-0.5">
           <i className="ti ti-check text-[12px]" /> saved
         </span>
       )}
@@ -601,7 +594,7 @@ function Label({ children, saved }: { children: React.ReactNode; saved?: boolean
 }
 
 const inputCls =
-  'w-full text-[12px] bg-bg border border-border rounded-lg px-3 py-2.5 text-text placeholder:text-text-4 focus:border-accent focus:outline-none transition-all'
+  'h-8 w-full rounded-md border border-border bg-bg px-2.5 text-[13px] text-text placeholder:text-text-4 hover:border-white/[.14] focus:border-accent/70 focus:outline-none'
 
 export function Text({
   label,
@@ -714,15 +707,18 @@ export function Toggle({
   onSave: (v: boolean) => void
 }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-[12px] font-medium text-text">{label}</span>
+    <div className="flex min-h-8 items-center justify-between gap-4">
+      <span className="text-[13px] text-text">{label}</span>
       <button
+        role="switch"
+        aria-checked={value}
+        aria-label={label}
         onClick={() => onSave(!value)}
-        className={`w-10 h-6 rounded-full transition-all relative ${value ? 'bg-accent' : 'bg-border'}`}
+        className={`relative h-[18px] w-8 flex-none rounded-full ${value ? 'bg-accent' : 'bg-white/[.14]'}`}
       >
         <span
-          className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
-            value ? 'left-[18px]' : 'left-0.5'
+          className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.4)] transition-[left] duration-150 ${
+            value ? 'left-4' : 'left-[2px]'
           }`}
         />
       </button>
@@ -769,9 +765,9 @@ function CalendarLink({ value }: { value: string }) {
           onChange={(e) => setUrl(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && void save()}
           placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"
-          className="min-w-0 flex-1 rounded-xl border border-border bg-white/[.06] px-3 py-2.5 font-mono text-[12px] text-text placeholder:text-text-4 focus:border-accent focus:outline-none"
+          className="field min-w-0 flex-1 font-mono !text-[12px]"
         />
-        <button onClick={() => void save()} disabled={busy} className="btn-accent rounded-xl px-3.5 text-[12.5px] font-semibold disabled:opacity-50">
+        <button onClick={() => void save()} disabled={busy} className="btn-accent h-8 rounded-md px-3 text-[13px] font-medium disabled:opacity-50">
           {busy ? 'Checking…' : url.trim() ? 'Connect' : 'Save'}
         </button>
       </div>

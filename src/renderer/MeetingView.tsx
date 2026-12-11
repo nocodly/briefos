@@ -151,20 +151,9 @@ export default function MeetingView({ id, navigate }: { id: string | null; navig
         onOpenIntegrations={() => navigate('integrations')}
       />
 
-      <div className="px-8">
-        <div className="flex justify-end py-4">
-          <button
-            onClick={regenerate}
-            disabled={!!busy}
-            className="text-text-3 hover:text-accent hover:bg-accent-soft rounded-lg px-3 py-2 text-[12px] flex items-center gap-1.5 transition-all disabled:opacity-50"
-          >
-            <i className={`ti ti-${busy === 'Regenerate' ? 'loader-2 animate-spin-slow' : 'refresh'} text-[14px]`} />
-            Regenerate
-          </button>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex gap-1 border-b border-border mb-5">
+      <div className="mx-auto max-w-[880px] px-8">
+        {/* Tabs, with the quiet "Regenerate" on the same line */}
+        <div className="mb-6 flex items-center gap-1 border-b border-border-soft">
           <Tab active={tab === 'brief'} onClick={() => setTab('brief')} icon="file-text" label="Brief" />
           <Tab
             active={tab === 'transcript'}
@@ -172,12 +161,20 @@ export default function MeetingView({ id, navigate }: { id: string | null; navig
             icon="message-2"
             label={`Transcript (${meeting.transcript?.length ?? 0})`}
           />
+          <button
+            onClick={regenerate}
+            disabled={!!busy}
+            className="btn-ghost ml-auto !h-7 !text-[12px] disabled:opacity-50"
+          >
+            <i className={`ti ti-${busy === 'Regenerate' ? 'loader-2 animate-spin-slow' : 'refresh'} text-[14px]`} />
+            Regenerate
+          </button>
         </div>
 
         <div className="pb-10">
           {tab === 'brief' &&
             (meeting.enhanced_notes ? (
-              <div className="max-w-[820px]">
+              <div>
                 <Markdown source={meeting.enhanced_notes} />
                 <TaskList items={s?.actionItems ?? []} meetingTitle={meeting.title} />
                 {meeting.user_notes?.trim() && (
@@ -233,9 +230,9 @@ function Hero({
   }
 
   return (
-    <div className="glass-dark mx-6 mt-4 rounded-panel px-8 py-7 text-white">
-      <div className="mb-3 flex items-center justify-between">
-        <button onClick={onBack} className="flex items-center gap-1 text-[12px] text-white/50 transition-all hover:text-white">
+    <div className="mx-auto max-w-[880px] px-8 pb-5 pt-6">
+      <div className="mb-4 flex items-center justify-between">
+        <button onClick={onBack} className="btn-ghost -ml-2.5 !h-7 !text-[12px]">
           <i className="ti ti-arrow-left text-[14px]" /> Calls
         </button>
         <ShareMenu meetingId={meeting.id} onOpenIntegrations={onOpenIntegrations} />
@@ -248,28 +245,28 @@ function Hero({
           onChange={(e) => setTitle(e.target.value)}
           onBlur={save}
           onKeyDown={(e) => e.key === 'Enter' && save()}
-          className="font-display font-extrabold text-[26px] bg-white/10 text-white rounded-lg px-2 py-1 -ml-2 outline-none border border-white/20 focus:border-accent"
+          className="-ml-2 w-full rounded-md border border-accent/60 bg-bg px-2 py-0.5 font-display text-[22px] font-semibold tracking-[-0.015em] text-text outline-none"
         />
       ) : (
         <h1
           onClick={() => setEditing(true)}
-          className="font-display font-extrabold text-[26px] text-white cursor-text hover:opacity-90 inline-flex items-center gap-2 group"
+          className="group inline-flex cursor-text items-center gap-2 font-display text-[22px] font-semibold tracking-[-0.015em] text-text"
         >
           {meeting.title}
-          <i className="ti ti-pencil text-[15px] text-white/40 opacity-0 group-hover:opacity-100 transition-all" />
+          <i className="ti ti-pencil text-[14px] text-text-4 opacity-0 group-hover:opacity-100" />
         </h1>
       )}
 
-      <div className="flex items-center gap-5 mt-3 text-[12px] text-white/60">
-        <span className="font-mono">{fmtDate(meeting.started_at)}</span>
-        <span className="flex items-center gap-1">
-          <i className="ti ti-clock text-[14px]" /> {fmtDuration(meeting.duration_s)}
-        </span>
-        <span className="flex items-center gap-1">
-          <i className="ti ti-language text-[14px]" /> {(meeting.language || 'en').toUpperCase()}
-        </span>
+      <div className="mt-2 flex items-center gap-2 font-mono text-[11.5px] text-text-3">
+        <span>{fmtDate(meeting.started_at)}</span>
+        <span className="text-text-4">·</span>
+        <span>{fmtDuration(meeting.duration_s)}</span>
+        <span className="text-text-4">·</span>
+        <span>{(meeting.language || 'en').toUpperCase()}</span>
         {meeting.type && meeting.type !== 'other' && (
-          <span className="px-2 py-0.5 rounded-full bg-white/10 capitalize">{meeting.type}</span>
+          <span className="ml-1 rounded bg-white/[.06] px-1.5 py-px font-body text-[10.5px] font-medium capitalize text-text-3">
+            {meeting.type}
+          </span>
         )}
       </div>
     </div>
@@ -290,13 +287,11 @@ function Tab({
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-2.5 text-[13px] flex items-center gap-1.5 border-b-2 -mb-px transition-all ${
-        active
-          ? 'border-accent text-accent font-medium'
-          : 'border-transparent text-text-3 hover:text-text-2'
+      className={`-mb-px flex h-9 items-center gap-1.5 border-b-2 px-3 text-[13px] ${
+        active ? 'border-accent font-medium text-text' : 'border-transparent text-text-3 hover:text-text-2'
       }`}
     >
-      <i className={`ti ti-${icon} text-[15px]`} />
+      <i className={`ti ti-${icon} text-[14px] ${active ? 'text-accent' : ''}`} />
       {label}
     </button>
   )
@@ -312,14 +307,12 @@ function Card({
   children: React.ReactNode
 }) {
   return (
-    <div className="glass rounded-panel overflow-hidden">
-      <div className="flex items-center gap-2 px-[18px] py-3.5 border-b border-border-soft bg-bg">
-        <div className="w-7 h-7 rounded-lg bg-accent-soft flex items-center justify-center">
-          <i className={`ti ti-${icon} text-[15px] text-accent`} />
-        </div>
-        <span className="text-[12px] font-semibold text-text tracking-wide">{title}</span>
+    <div className="glass overflow-hidden rounded-panel">
+      <div className="flex h-10 items-center gap-2 border-b border-border-soft px-4">
+        <i className={`ti ti-${icon} text-[14px] text-text-3`} />
+        <span className="text-[12.5px] font-medium text-text">{title}</span>
       </div>
-      <div className="p-[18px]">{children}</div>
+      <div className="p-4">{children}</div>
     </div>
   )
 }
@@ -366,7 +359,7 @@ function Brief({ summary }: { summary: Summary }) {
                   </div>
                 </div>
                 <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                     priColor[a.priority] || priColor.low
                   }`}
                 >
@@ -391,10 +384,10 @@ function TaskList({ items, meetingTitle }: { items: ActionItem[]; meetingTitle: 
   return (
     <div className="glass rounded-panel mt-8 p-5">
       <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg bg-accent-soft flex items-center justify-center">
+        <div className="w-8 h-8 rounded-lg border border-border-soft bg-white/[.04] flex items-center justify-center">
           <i className="ti ti-checklist text-[16px] text-accent" />
         </div>
-        <div className="font-display font-bold text-[15px]">Tasks from this call</div>
+        <div className="font-display font-semibold text-[15px]">Tasks from this call</div>
       </div>
       <div className="mt-3 divide-y divide-border-soft">
         {items.map((a, i) => (
@@ -438,7 +431,7 @@ function Transcript({ rows }: { rows: TranscriptRow[] }) {
         <div key={i} className="flex gap-3">
           <div className="w-28 flex-shrink-0">
             <div className="text-[12px] font-semibold text-text-2">{r.speaker}</div>
-            <div className="text-[10px] font-mono text-text-4">{fmtClock(r.start_ms)}</div>
+            <div className="text-[11px] font-mono text-text-4">{fmtClock(r.start_ms)}</div>
           </div>
           <p className="text-[13px] text-text leading-relaxed flex-1">{r.text}</p>
         </div>
@@ -450,15 +443,15 @@ function Transcript({ rows }: { rows: TranscriptRow[] }) {
 function NoSummary({ onGenerate, busy }: { onGenerate: () => void; busy: boolean }) {
   return (
     <div className="glass rounded-panel p-10 text-center animate-fade-up">
-      <div className="w-12 h-12 rounded-panel bg-accent-soft flex items-center justify-center mx-auto mb-3">
+      <div className="w-12 h-12 rounded-card border border-border-soft bg-white/[.04] flex items-center justify-center mx-auto mb-3">
         <i className="ti ti-sparkles text-[24px] text-accent" />
       </div>
-      <h3 className="font-display font-bold text-[16px] text-text mb-1">No summary yet</h3>
+      <h3 className="font-display font-semibold text-[16px] text-text mb-1">No summary yet</h3>
       <p className="text-[12px] text-text-3 mb-5">Generate an AI brief from this meeting's transcript.</p>
       <button
         onClick={onGenerate}
         disabled={busy}
-        className="btn-accent rounded-lg px-5 py-2.5 text-[13px] font-medium inline-flex items-center gap-1.5 transition-all active:scale-[.97] disabled:opacity-60"
+        className="btn-accent rounded-md px-4 py-2 text-[13px] font-medium inline-flex items-center gap-1.5 transition-all disabled:opacity-60"
       >
         <i className={`ti ti-${busy ? 'loader-2 animate-spin-slow' : 'sparkles'} text-[15px]`} />
         Generate Summary

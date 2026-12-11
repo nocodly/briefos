@@ -54,7 +54,7 @@ export default function FeedbackPage() {
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-soft">
             <i className="ti ti-check text-[22px] text-green" />
           </div>
-          <div className="font-display text-[18px] font-bold">Thank you!</div>
+          <div className="font-display text-[18px] font-semibold">Thank you!</div>
           <p className="mt-1 text-[13px] text-text-3">We read every message. If you left your email in your account, we may reply.</p>
           <button
             onClick={() => {
@@ -97,7 +97,7 @@ export default function FeedbackPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Anna"
-            className="w-full rounded-xl border border-border bg-white/[.06] px-3 py-2.5 text-[13px] text-text placeholder:text-text-4 focus:border-accent focus:outline-none"
+            className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-[13px] text-text placeholder:text-text-4 focus:border-accent/70 focus:outline-none"
           />
         </div>
 
@@ -111,7 +111,7 @@ export default function FeedbackPage() {
             }}
             rows={6}
             placeholder="For example: the text is too fast, I can't keep up — or: everything works great, I love it!"
-            className="w-full resize-y rounded-xl border border-border bg-white/[.06] px-3 py-2.5 text-[13px] leading-relaxed text-text placeholder:text-text-4 focus:border-accent focus:outline-none"
+            className="w-full resize-y rounded-md border border-border bg-bg px-2.5 py-1.5 text-[13px] leading-relaxed text-text placeholder:text-text-4 focus:border-accent/70 focus:outline-none"
           />
           <div className="mt-2 flex flex-wrap gap-1.5">
             {IDEAS.map((idea) => (
@@ -132,7 +132,7 @@ export default function FeedbackPage() {
           <button
             onClick={() => void send()}
             disabled={state === 'sending'}
-            className="btn-accent flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-[13px] font-semibold disabled:opacity-60"
+            className="btn-accent flex items-center gap-1.5 rounded-md px-4 py-2 text-[13px] font-medium disabled:opacity-60"
           >
             <i className={`ti ti-${state === 'sending' ? 'loader-2 animate-spin-slow' : 'send'} text-[14px]`} />
             {state === 'sending' ? 'Sending…' : 'Send feedback'}

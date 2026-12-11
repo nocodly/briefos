@@ -110,23 +110,23 @@ export default function ShareMenu({ meetingId, onOpenIntegrations }: { meetingId
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex h-9 items-center gap-1.5 rounded-xl border border-border bg-white/[.06] px-3.5 text-[12.5px] font-semibold text-text hover:border-accent/50 hover:bg-white/[.1]"
+        className="btn-secondary !h-7 !text-[12px]"
       >
-        {busy ? <i className="ti ti-loader-2 animate-spin-slow text-[15px] text-accent" /> : <i className="ti ti-share text-[15px] text-accent" />}
+        {busy ? <i className="ti ti-loader-2 animate-spin-slow text-[15px] text-accent" /> : <i className="ti ti-share text-[14px]" />}
         Share
       </button>
 
       {open && (
-        <div className="glass-strong absolute right-0 top-11 z-50 w-[240px] rounded-card p-1.5 animate-fade-up">
+        <div className="glass-strong absolute right-0 top-9 z-50 w-[248px] rounded-card p-1 animate-fade-up">
           {items.map((it) => (
             <button
               key={it.id}
               onClick={() => void run(it)}
-              className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-white/[.07]"
+              className="flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-white/[.06]"
             >
-              <i className={`ti ti-${it.icon} mt-0.5 text-[16px] text-accent`} />
+              <i className={`ti ti-${it.icon} mt-px text-[15px] text-text-3`} />
               <span>
-                <span className="block text-[12.5px] font-medium text-text">{it.label}</span>
+                <span className="block text-[13px] text-text">{it.label}</span>
                 {it.hint && <span className="block text-[11px] text-text-3">{it.hint}</span>}
               </span>
             </button>

@@ -186,12 +186,12 @@ export default function Profile({ navigate }: { navigate: NavigateFn }) {
       {/* What the cards use */}
       <div className="glass rounded-panel p-5">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-accent-soft">
+          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-card border border-border-soft bg-white/[.04]">
             <i className="ti ti-sparkles text-[18px] text-accent" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="font-display text-[15px] font-bold">Facts the cards use</span>
+              <span className="font-display text-[15px] font-semibold">Facts the cards use</span>
               <span className="ml-auto text-[11px] text-text-3">{savedNote}</span>
             </div>
             <p className="mt-0.5 text-[12px] leading-relaxed text-text-3">
@@ -206,13 +206,13 @@ export default function Profile({ navigate }: { navigate: NavigateFn }) {
           onBlur={(e) => void saveFacts(e.target.value)}
           rows={facts ? 10 : 3}
           placeholder="Fill in your profile below, then press “Update facts”."
-          className="mt-3 w-full resize-y rounded-xl border border-border bg-white/[.06] px-3 py-2.5 font-mono text-[12px] leading-relaxed text-text placeholder:text-text-4 focus:border-accent focus:outline-none"
+          className="mt-3 w-full resize-y rounded-md border border-border bg-bg px-2.5 py-1.5 font-mono text-[12px] leading-relaxed text-text placeholder:text-text-4 focus:border-accent/70 focus:outline-none"
         />
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <button
             onClick={() => void makeFacts()}
             disabled={busy || !text}
-            className="rounded-xl bg-accent px-3.5 py-2 text-[12.5px] font-semibold text-white transition-all hover:opacity-90 disabled:opacity-40"
+            className="rounded-card bg-accent px-3.5 py-2 text-[12.5px] font-semibold text-white transition-all hover:opacity-90 disabled:opacity-40"
           >
             {busy ? (
               <>
@@ -271,7 +271,7 @@ function Section({
     <div className="glass rounded-panel p-5">
       <div className="flex items-center gap-2">
         <i className={`ti ti-${section.icon} text-[16px] text-accent`} />
-        <span className="font-display text-[14px] font-bold">{section.title}</span>
+        <span className="font-display text-[14px] font-semibold">{section.title}</span>
         {value.trim() && <i className="ti ti-circle-check-filled ml-auto text-[14px] text-green" title="Filled" />}
       </div>
       <p className="mt-1 text-[11.5px] leading-relaxed text-text-3">{hint}</p>
@@ -281,7 +281,7 @@ function Section({
         onBlur={() => text !== value && onSave(text)}
         rows={section.rows}
         placeholder={rest.length ? example : ''}
-        className="mt-2 w-full resize-y rounded-xl border border-border bg-white/[.06] px-3 py-2.5 text-[12.5px] leading-relaxed text-text placeholder:text-text-4 focus:border-accent focus:outline-none"
+        className="mt-2 w-full resize-y rounded-md border border-border bg-bg px-2.5 py-1.5 text-[12.5px] leading-relaxed text-text placeholder:text-text-4 focus:border-accent/70 focus:outline-none"
       />
     </div>
   )

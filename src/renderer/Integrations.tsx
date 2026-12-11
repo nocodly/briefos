@@ -23,12 +23,12 @@ function Card({
   return (
     <div className="glass rounded-panel p-5">
       <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-accent-soft">
+        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-card border border-border-soft bg-white/[.04]">
           <i className={`ti ti-${icon} text-[18px] text-accent`} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="font-display text-[15px] font-bold">{title}</span>
+            <span className="font-display text-[15px] font-semibold">{title}</span>
             <span className="ml-auto">{status}</span>
           </div>
           <p className="mt-0.5 text-[12px] leading-relaxed text-text-3">{desc}</p>

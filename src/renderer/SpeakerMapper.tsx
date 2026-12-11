@@ -65,10 +65,10 @@ export default function SpeakerMapper({ meetingId, speakers, onComplete }: Speak
     <div className="fixed inset-0 bg-ink/60 backdrop-blur-sm z-50 flex items-center justify-center font-body p-8">
       <div className="glass-strong rounded-modal w-[480px] animate-fade-up overflow-hidden">
         <div className="px-7 pt-7 pb-5">
-          <div className="w-11 h-11 rounded-panel bg-accent-soft flex items-center justify-center mb-3">
+          <div className="w-11 h-11 rounded-card border border-border-soft bg-white/[.04] flex items-center justify-center mb-3">
             <i className="ti ti-users text-[22px] text-accent" />
           </div>
-          <h2 className="font-display font-bold text-[20px] text-text mb-1">
+          <h2 className="font-display font-semibold text-[20px] text-text mb-1">
             Who was on the call?
           </h2>
           <p className="text-[12px] text-text-3">
@@ -85,13 +85,13 @@ export default function SpeakerMapper({ meetingId, speakers, onComplete }: Speak
                   AVATAR_COLORS[i % AVATAR_COLORS.length]
                 } flex items-center justify-center flex-shrink-0`}
               >
-                <span className="text-white font-display font-bold text-[13px]">{i + 1}</span>
+                <span className="text-white font-display font-semibold text-[13px]">{i + 1}</span>
               </div>
               <input
                 value={names[label] ?? ''}
                 onChange={(e) => setName(label, e.target.value)}
                 placeholder={prettyLabel(label)}
-                className="flex-1 text-[13px] bg-bg border border-border rounded-lg px-3 py-2.5 text-text placeholder:text-text-4 focus:border-accent focus:outline-none transition-all"
+                className="flex-1 text-[13px] bg-bg border border-border rounded-md px-2.5 py-1.5 text-text placeholder:text-text-4 focus:border-accent/70 focus:outline-none transition-all"
               />
             </div>
           ))}
@@ -114,7 +114,7 @@ export default function SpeakerMapper({ meetingId, speakers, onComplete }: Speak
           <button
             onClick={() => save(false)}
             disabled={saving}
-            className="btn-accent rounded-lg px-5 py-2.5 text-[13px] font-medium flex items-center gap-1.5 transition-all active:scale-[.97] disabled:opacity-60"
+            className="btn-accent rounded-md px-4 py-2 text-[13px] font-medium flex items-center gap-1.5 transition-all disabled:opacity-60"
           >
             {saving ? (
               <>

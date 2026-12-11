@@ -68,11 +68,11 @@ export default function Onboarding({ onDone }: Props) {
             Back
           </button>
           {step < 2 ? (
-            <button onClick={() => setStep((n) => n + 1)} className="btn-accent rounded-lg px-5 py-2.5 text-[13px] font-semibold">
+            <button onClick={() => setStep((n) => n + 1)} className="btn-accent rounded-md px-4 py-2 text-[13px] font-medium">
               Next
             </button>
           ) : (
-            <button onClick={finish} className="btn-accent rounded-lg px-5 py-2.5 text-[13px] font-semibold">
+            <button onClick={finish} className="btn-accent rounded-md px-4 py-2 text-[13px] font-medium">
               Start using Minutama
             </button>
           )}
@@ -86,7 +86,7 @@ function StepTitle({ n, title, text }: { n: number; title: string; text: string 
   return (
     <div className="mb-5">
       <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[.12em] text-accent">Step {n} of 3</div>
-      <h1 className="font-display font-extrabold text-[24px] text-text mb-1.5">{title}</h1>
+      <h1 className="font-display font-semibold text-[24px] text-text mb-1.5">{title}</h1>
       <p className="text-[14px] leading-relaxed text-text-2">{text}</p>
     </div>
   )
@@ -274,7 +274,7 @@ function CapsulePreview({ lang }: { lang: string }) {
         <div className="flex items-center gap-2">
           <span className="text-[9.5px] font-semibold uppercase tracking-[.12em] text-accent-pale">Client</span>
           <span className="ml-auto flex items-center gap-1 rounded-full border border-accent/40 bg-accent/15 px-1.5 py-0.5 text-[9.5px] font-semibold text-accent-pale">
-            <i className="ti ti-sparkles text-[10px]" /> Ask AI
+            <i className="ti ti-sparkles text-[11px]" /> Ask AI
           </span>
         </div>
         <div className="mt-1 text-[12px] leading-snug text-white/80">What’s your estimate for the MVP — fixed price or hourly?</div>
@@ -284,7 +284,7 @@ function CapsulePreview({ lang }: { lang: string }) {
       </div>
       <div className="w-[42%] flex-none rounded-[12px] border border-accent/30 bg-[#1A1210]/60 px-3 py-2.5">
         <div className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[.1em] text-accent-pale">
-          <i className="ti ti-sparkles text-[10px]" /> Ask AI
+          <i className="ti ti-sparkles text-[11px]" /> Ask AI
         </div>
         <div className="mt-1 text-[11px] leading-snug text-white/85">
           {hint} “About 2–3 weeks, fixed price per milestone.”
@@ -309,7 +309,7 @@ function ResultStep() {
       <div className="space-y-3.5">
         {points.map((p) => (
           <div key={p.title} className="flex gap-3">
-            <div className="w-9 h-9 rounded-card bg-accent-soft flex items-center justify-center flex-shrink-0">
+            <div className="w-9 h-9 rounded-card border border-border-soft bg-white/[.04] flex items-center justify-center flex-shrink-0">
               <i className={`ti ti-${p.icon} text-[18px] text-accent`} />
             </div>
             <div>

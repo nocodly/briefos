@@ -28,7 +28,7 @@ export default {
         'accent-pale': '#FFC9B3',
         text: '#F3F1EC',
         'text-2': '#B4B1AB',
-        'text-3': '#807D78',
+        'text-3': '#8C8984', // AA on paper
         'text-4': '#595751',
         green: '#22C55E',
         'green-soft': '#0F2418',
@@ -40,18 +40,21 @@ export default {
         'purple-soft': '#1F1733'
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', 'Inter', 'sans-serif'],
+        // In-app headings: Inter (precise, compact). The brand face is kept for the wordmark.
+        display: ['Inter', 'system-ui', 'sans-serif'],
+        brand: ['"Bricolage Grotesque"', 'Inter', 'sans-serif'],
         body: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace']
       },
       borderRadius: {
-        card: '14px',
-        panel: '20px',
-        modal: '26px'
+        // 4px grid: controls 6, rows/cards 8–10, panels 12, dialogs 16.
+        card: '10px',
+        panel: '12px',
+        modal: '16px'
       },
       boxShadow: {
-        glass: '0 1px 0 rgba(255,255,255,.05) inset, 0 12px 40px -18px rgba(0,0,0,.65)',
-        'glass-lg': '0 1px 0 rgba(255,255,255,.07) inset, 0 30px 80px -24px rgba(0,0,0,.8)'
+        glass: '0 1px 0 rgba(255,255,255,.035) inset',
+        'glass-lg': '0 1px 0 rgba(255,255,255,.05) inset, 0 16px 48px -12px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.4)'
       },
       transitionTimingFunction: {
         smooth: 'cubic-bezier(0.4, 0, 0.2, 1)',
@@ -67,7 +70,7 @@ export default {
           '50%': { transform: 'scaleY(1)' }
         },
         fadeUp: {
-          '0%': { opacity: '0', transform: 'translateY(8px)' },
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' }
         }
       },
@@ -75,7 +78,7 @@ export default {
         'pulse-dot': 'pulseDot 1.4s ease-in-out infinite',
         wave: 'wave 0.8s ease-in-out infinite',
         'spin-slow': 'spin 0.9s linear infinite',
-        'fade-up': 'fadeUp 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+        'fade-up': 'fadeUp 0.18s cubic-bezier(0.2, 0, 0, 1)'
       }
     }
   },
