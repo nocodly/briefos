@@ -10,6 +10,7 @@ import { TryCallButton } from './TryCall'
 import { AnimatedChart, AskDemo, Faq, HardQuestionDemo, ShareDemo } from './Demos'
 import { Icon } from './Icon'
 import { Pricing } from './Pricing'
+import { PhoneOnly, SendLinkCard } from '../SendLink'
 
 // Home page — dark, in the Minutama app's design (glass + tangerine), English
 // at / and Spanish at /es. Section order follows the agreed wireframe
@@ -112,10 +113,22 @@ export function Landing({ locale = 'en' }: { locale?: LandingLocale }) {
           <p className="mx-auto mt-6 max-w-[640px] text-[17px] leading-relaxed text-t-2 sm:text-[18.5px]">{s.hero2.sub}</p>
 
           {/* Two clear actions: install, or try it in the browser first */}
+          {/* On a phone the installer is useless: offer to send it to the computer right here. */}
+          <PhoneOnly fallback={null}>
+            <div className="mt-8">
+              <SendLinkCard />
+            </div>
+          </PhoneOnly>
           <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <a href={SITE.downloadUrl} className="btn-glow whitespace-nowrap px-6 py-3.5 text-[15px]">
-              <WindowsIcon /> {s.hero2.pillCta}
-            </a>
+            <PhoneOnly
+              fallback={
+                <a href={SITE.downloadUrl} className="btn-glow whitespace-nowrap px-6 py-3.5 text-[15px]">
+                  <WindowsIcon /> {s.hero2.pillCta}
+                </a>
+              }
+            >
+              {null}
+            </PhoneOnly>
             <TryCallButton copy={s.tryCall} defaultLang="es" className="btn-soft whitespace-nowrap px-6 py-3.5 text-[15px]">
               <Icon name="phone" className="h-4 w-4 text-accent-hi" /> {s.tryCall.heroButton}
             </TryCallButton>

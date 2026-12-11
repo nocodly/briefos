@@ -1,7 +1,7 @@
 // Anonymous visit counter (supabase/functions/web-hit): which platform a visitor
 // came from and whether they downloaded. Nothing is stored in the browser.
 
-export type HitEvent = 'visit' | 'download' | 'try_call' | 'pricing' | 'send_link'
+export type HitEvent = 'visit' | 'download' | 'try_call' | 'pricing' | 'send_link' | 'link_sent' | 'share'
 
 /** Short links for social profiles: minutama.com/ig → /?from=instagram */
 export const SHORT_LINKS: Record<string, string> = {
@@ -12,7 +12,7 @@ export const SHORT_LINKS: Record<string, string> = {
   li: 'linkedin'
 }
 
-const KNOWN = ['instagram', 'tiktok', 'youtube', 'facebook', 'linkedin', 'reddit', 'threads', 'google', 'ai', 'microsoft']
+const KNOWN = ['instagram', 'tiktok', 'youtube', 'facebook', 'linkedin', 'reddit', 'threads', 'google', 'ai', 'microsoft', 'email', 'share']
 const HOSTS: [RegExp, string][] = [
   [/(^|\.)instagram\.com$/, 'instagram'],
   [/(^|\.)tiktok\.com$/, 'tiktok'],
