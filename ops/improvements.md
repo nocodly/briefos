@@ -4,6 +4,8 @@ Status: **proposed** (waiting for the owner) · **approved** (do it) · **done**
 
 ## Open
 
+Top 3 for the week of 2026-12-14: recover the recording after an audio failure (M) · remove unused/vulnerable packages (S) · upgrade Electron (L).
+
 - **[done on branch, waits for «Публікуй»] Period report PDF without a separate Chrome** — branch ops/period-pdf, 2879b42 (2026-12-12). Why: the export launched puppeteer's Chrome, which the 27.6.36 build does not contain. Needs an app release.
 - **[proposed] Recover the recording after an audio failure and warn the user** (2026-12-12) — Why: after a failed MediaRecorder start the channel stops recording without a message. Evidence: 1 error on 11.12 (27.6.34), 63 s into a call; src/renderer/recording/ChannelRecorder.ts beginChunk; meetingSession.ts only logs when the loopback track ends. Effort: M (app release). Effect: no silently lost calls.
 - **[proposed] Upgrade Electron 28 to a supported version** (2026-12-12) — Why: the app's browser engine has had no updates since 28.3.3 (2024-05-23); latest is 45.7.0. Effort: L (better-sqlite3 rebuild, loopback audio and updater need a full test). Effect: security fixes reach users.
