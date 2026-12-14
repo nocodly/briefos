@@ -14,13 +14,13 @@ Pattern: "what does X mean", "X meaning", "X meaning in business", "qué signifi
 | bandwidth (do you have the bandwidth) | high | page written 2026-12-07 (waiting «Публікуй») |
 | circle back | high | page written 2026-12-07 (waiting «Публікуй») |
 | touch base | medium | backlog |
-| deliverables | high | backlog |
-| retainer | high | backlog |
+| deliverables | high | page written 2026-12-14 (waiting «Публікуй») |
+| retainer | high | page written 2026-12-14 (waiting «Публікуй») |
 | kickoff (call / meeting) | medium | backlog |
 | change request | medium | backlog |
 | out of scope | medium | backlog |
 | sign-off | medium | backlog |
-| EOD / COB | high | backlog |
+| EOD / COB | high | page written 2026-12-14 (waiting «Публікуй») |
 | ASAP | medium | backlog |
 | milestone (Upwork) | high | backlog |
 | invoice / net 15 / net 60 | medium | backlog |
