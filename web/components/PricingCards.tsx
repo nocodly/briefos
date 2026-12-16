@@ -38,7 +38,7 @@ export function PricingCards({ downloadUrl, copy }: { downloadUrl: string; copy:
         {plans.map((p) => (
           <div key={p.key} className={`relative rounded-xl2 bg-white p-7 ${p.featured ? 'border-2 border-ink' : 'border border-line'}`}>
             {p.featured && (
-              <span className="absolute -top-3 right-6 rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-white">{copy.popular}</span>
+              <span className="absolute -top-3 right-6 rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-night">{copy.popular}</span>
             )}
             <div className="font-display text-[22px] font-bold">{p.c.name}</div>
             <div className="mt-2 flex items-baseline gap-1">
