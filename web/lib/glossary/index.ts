@@ -4,11 +4,17 @@ import type { GLang, GlossaryTerm } from './types'
 import { eta } from './terms/eta'
 import { net30 } from './terms/net-30'
 import { scopeCreep } from './terms/scope-creep'
+import { ballpark } from './terms/ballpark'
+import { bandwidth } from './terms/bandwidth'
+import { circleBack } from './terms/circle-back'
+import { deliverables } from './terms/deliverables'
+import { retainer } from './terms/retainer'
+import { eod } from './terms/eod'
 
 export type { GLang, GlossaryTerm } from './types'
 
 /** All published terms. Add a new term: write ./terms/<slug>.ts and list it here. */
-export const TERMS: GlossaryTerm[] = [net30, eta, scopeCreep]
+export const TERMS: GlossaryTerm[] = [net30, eta, scopeCreep, ballpark, bandwidth, circleBack, deliverables, retainer, eod]
 
 export const BASE = Object.fromEntries(LOCALE_CODES.map((l) => [l, `${LOCALES[l].prefix}/glossary`])) as Record<GLang, string>
 

@@ -4,7 +4,7 @@ export const net30: GlossaryTerm = {
   slug: 'net-30',
   term: 'net 30',
   topic: 'money',
-  related: ['eta', 'scope-creep'],
+  related: ['retainer', 'scope-creep', 'eta'],
   updated: '2026-12-04',
   text: {
     en: {

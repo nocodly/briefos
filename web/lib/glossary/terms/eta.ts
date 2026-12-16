@@ -4,7 +4,7 @@ export const eta: GlossaryTerm = {
   slug: 'eta',
   term: 'ETA',
   topic: 'time',
-  related: ['net-30', 'scope-creep'],
+  related: ['eod', 'scope-creep', 'bandwidth'],
   updated: '2026-12-04',
   text: {
     en: {
