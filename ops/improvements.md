@@ -4,6 +4,8 @@ Status: **proposed** (waiting for the owner) · **approved** (do it) · **done**
 
 ## Open
 
+Top 3 for the week of 2026-12-21: check the first-launch counter with one clean install (S, owner) · PT/ES menu, PT switch, /pt not 404 (S) · remove unused/vulnerable packages (S).
+
 Top 3 for the week of 2026-12-14: recover the recording after an audio failure (M) · remove unused/vulnerable packages (S) · upgrade Electron (L).
 
 - **[proposed] Check the first-launch counter with one clean install** (2026-12-18) — Why: app_hits has 0 rows ever, although ~5 downloads happened since 27.6.35 (8.12); we can't tell "nobody installs" from "the counter is silent". Evidence: code (src/renderer/lib/appHit.ts, App.tsx:79), function app-hit (answers 400 to unknown events), DB function add_app_hit (exists, security definer) and CSP all look right; not tested end to end (a test call would write a row). Effort: S (owner installs on a clean Windows user, checks a first_launch row). Effect: install numbers become trustworthy.
