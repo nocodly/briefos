@@ -62,7 +62,71 @@ function localTime(value: unknown, zone: string, withTime = true): string {
 
 const str = (v: unknown, max: number) => String(v ?? '').slice(0, max)
 
-function formatCall(c: AgentCall, i: number, zone: string): string {
+// Weekday words in the languages our users speak (EN, UK, RU, ES, PT, DE), Sunday = 0.
+const WEEKDAYS: [RegExp, number][] = (
+  [
+    ['sun|sunday|domingo|sonntag', 'неділ|воскресен', 0],
+    ['mon|monday|lunes|segunda|montag', 'понеділ|понедельн', 1],
+    ['tue|tues|tuesday|martes|terça|terca|dienstag', 'вівтор|вторн', 2],
+    ['wed|wednesday|miércoles|miercoles|quarta|mittwoch', 'серед|сред', 3],
+    ['thu|thurs|thursday|jueves|quinta|donnerstag', 'четвер', 4],
+    ['fri|friday|viernes|sexta|freitag', 'п.ятниц|пятниц', 5],
+    ['sat|saturday|sábado|sabado|samstag', 'субот|суббот', 6]
+  ] as [string, string, number][]
+).map(([whole, stem, n]) => [new RegExp(`(?<!\\p{L})(?:(?:${whole})(?!\\p{L})|(?:${stem}))`, 'iu'), n] as [RegExp, number])
+
+/** Calendar day (Y-M-D, UTC-based) of a moment in the user's zone. */
+function dayIn(value: number | string, zone: string): Date | null {
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return null
+  const [y, m, dd] = d.toLocaleDateString('en-CA', { timeZone: zone }).split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, dd))
+}
+
+const dayLabel = (d: Date) => d.toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+
+/**
+ * Turn a relative due date said in a call ("tomorrow", "Friday", "до середи") into the real
+ * date, counted from the call's date, and say if it has passed. The model is bad at this
+ * arithmetic, so it is done here. Unknown wording is returned as said.
+ */
+function resolveDue(due: string, callStart: unknown, zone: string, today: Date | null): string {
+  const said = due.trim()
+  const base = callStart ? dayIn(String(callStart), zone) : null
+  let date: Date | null = null
+  const explicit = new Date(said)
+  if (/\d{4}-\d{2}-\d{2}/.test(said) && !Number.isNaN(explicit.getTime())) date = dayIn(said, zone)
+  else if (base) {
+    if (/(today|сьогодні|сегодня|hoy|hoje|heute)/iu.test(said)) date = base
+    else if (/(day after tomorrow|післязавтра|послезавтра|pasado mañana|depois de amanhã|übermorgen)/iu.test(said)) date = new Date(base.getTime() + 2 * 86400000)
+    else if (/(tomorrow|завтра|mañana|manana|amanhã|amanha|morgen)/iu.test(said)) date = new Date(base.getTime() + 86400000)
+    else {
+      const hit = WEEKDAYS.find(([re]) => re.test(said))
+      if (hit) {
+        // The next such weekday after the call (a call on Friday saying "Friday" means next week's).
+        const ahead = (hit[1] - base.getUTCDay() + 7) % 7 || 7
+        date = new Date(base.getTime() + ahead * 86400000)
+      }
+    }
+  }
+  if (!date) return `due: "${str(said, 40)}"`
+  const status = today && date.getTime() < today.getTime() ? ' — OVERDUE' : today && date.getTime() === today.getTime() ? ' — due TODAY' : ''
+  return `due: ${dayLabel(date)}${status} (said: "${str(said, 30)}")`
+}
+
+/** The question's language when the script makes it clear; null = let the model decide. */
+function questionLanguage(q: string): string | null {
+  const letters = q.match(/\p{L}/gu) ?? []
+  if (letters.length < 3) return null
+  const cyr = letters.filter((ch) => /\p{Script=Cyrillic}/u.test(ch)).length
+  if (cyr / letters.length > 0.5) return /[іїєґ]/iu.test(q) ? 'Ukrainian' : 'Russian'
+  const latin = letters.filter((ch) => /[a-z]/i.test(ch)).length
+  // Plain a–z only, with common English words: English. Accented Latin (es, pt, de…) is left to the model.
+  if (latin === letters.length && /\b(the|what|did|when|who|how|is|are|do|i|my|we|about|which|with)\b/i.test(q)) return 'English'
+  return null
+}
+
+function formatCall(c: AgentCall, i: number, zone: string, today: Date | null): string {
   const n = Number.isInteger(c.n) ? c.n : i + 1
   const lines = [`[${n}] ${str(c.title, 200) || 'Call'} — call date: ${localTime(c.startedAt, zone)}${c.durationMin ? `, ${c.durationMin} min` : ''}`]
   const notes = str(c.notes, 6000).trim()
@@ -73,7 +137,7 @@ function formatCall(c: AgentCall, i: number, zone: string): string {
   if (items.length) {
     lines.push(
       `Tasks:\n${items
-        .map((a) => `- [${a.done ? 'done' : 'open'}] ${str(a.task, 300)}${a.person ? ` (owner: ${str(a.person, 60)})` : ''}${a.due ? ` (due: ${str(a.due, 40)})` : ''}`)
+        .map((a) => `- [${a.done ? 'done' : 'open'}] ${str(a.task, 300)}${a.person ? ` (owner: ${str(a.person, 60)})` : ''}${a.due ? ` (${a.done ? `due: "${str(a.due, 40)}"` : resolveDue(String(a.due), c.startedAt, zone, today)})` : ''}`)
         .join('\n')}`
     )
   }
@@ -92,27 +156,30 @@ function systemPrompt(mode: 'ask' | 'brief', native: string | null): string {
     '  If the calls do not answer the question, say so in one line and suggest what to search for.',
     '- After every claim that comes from a call, cite it as [n] with that call\'s number, e.g. "€800 per month [2]".',
     '  Cite only numbers that exist in CALLS. Several calls: [1][3].',
-    '- Dates: a relative due date ("tomorrow", "Friday", "next week") counts from that CALL\'s date, not from today.',
-    '  Example: "tomorrow" in a call on Mon 14 Dec = Tue 15 Dec. Then compare with TODAY: an open task whose date has',
-    '  passed is **overdue** — say so with the date ("overdue since Tue 15 Dec"). Write the real date, not just a weekday.',
+    '- Due dates in CALLS are already worked out for you ("due: Tue 15 Dec 2026 — OVERDUE"). Use them as given: write',
+    '  the real date, and mark OVERDUE tasks as **overdue since <date>**. Never recompute dates yourself.',
     '- Times: use the times exactly as given (they are already the user\'s local time). Never convert or add "UTC".',
     '- Write tasks naturally from the user\'s side: "You send the contract to Anna", "Anna sends you the brand guide".',
     '  Never write "Me" or "to Me".',
     '- Short and scannable: plain sentences and "-" bullets, **bold** for key facts. No headings above level ###, no tables.',
     mode === 'brief'
       ? `- Write the whole brief, section headings included, in ${native ?? 'English'}. Keep names, amounts and quotes as they were said.`
-      : '- Answer in the language the QUESTION is written in. Keep names, amounts and quotes as they were said.'
+      : '- Answer in the language the QUESTION is written in, even if the calls or earlier answers are in another language.'
   ]
   if (mode === 'brief') {
     return [
       ...common,
       '',
-      'Task: write the user\'s DAILY BRIEF for today. Sections, each only if it has content:',
-      '### Today — calendar events (local time, title), then tasks due today, then overdue tasks marked **overdue**.',
-      '### This week — tasks and promises due in the next 7 days.',
-      '### Open promises — what the user ("Me") promised and has not done, oldest first.',
-      '### Waiting on others — what the other side promised the user.',
-      'One line per item, with the owner/due date when known and the [n] citation.',
+      'Task: write the user\'s DAILY BRIEF for today.',
+      `Use these four headings, translated into ${native ?? 'English'} and nothing else in the heading line:`,
+      '### Today / ### This week / ### Open promises / ### Waiting on others. Skip a heading that would be empty.',
+      'What goes where (do not copy these descriptions):',
+      '- Today: calendar events with their local time (no [n] for calendar events), tasks due today, and every OVERDUE task.',
+      '- This week: open tasks due in the next 7 days that are not overdue.',
+      '- Open promises: the user\'s own open tasks with no date or later than 7 days.',
+      '- Waiting on others: what other people promised the user and have not done (not overdue).',
+      'Each task appears under ONE heading only. One line per item, ending with its citation, exactly like:',
+      '"- You send the contract to Anna — due Fri 25 Dec 2026 [1]".',
       'If there is nothing at all, say that in one friendly line.'
     ].join('\n')
   }
@@ -184,7 +251,8 @@ serve(async (req) => {
 
   const calls = (Array.isArray(body.calls) ? body.calls : []).slice(0, 30)
   const zone = safeZone(body.tz)
-  let context = calls.map((c, i) => formatCall(c, i, zone)).join('\n\n')
+  const today = dayIn(Date.now(), zone)
+  let context = calls.map((c, i) => formatCall(c, i, zone, today)).join('\n\n')
   if (context.length > MAX_CONTEXT_CHARS) context = `${context.slice(0, MAX_CONTEXT_CHARS)}\n…(cut)`
   const events = (Array.isArray(body.events) ? body.events : [])
     .slice(0, 20)
@@ -220,7 +288,9 @@ serve(async (req) => {
     `The user has ${Number(body.totalCalls) || calls.length} calls in total; these ${calls.length} were picked for this question.\n\n` +
     (mode === 'brief' ? `CALENDAR (next 24 h):\n${events || '(no calendar connected or no events)'}\n\n` : '') +
     `CALLS:\n${context || '(no calls yet)'}\n\n` +
-    (mode === 'brief' ? 'Write my daily brief.' : `QUESTION: ${question}`)
+    (mode === 'brief'
+      ? `Write my daily brief in ${native ?? 'English'} (headings too).`
+      : `QUESTION: ${question}\n\n(Reply in ${questionLanguage(question) ?? 'the same language as the QUESTION above'}. End every line that uses a call with its [n].)`)
   const messages = [...history, { role: 'user' as const, content: user }]
 
   console.log('[agent-chat]', auth.userId, mode, model, 'calls', calls.length, 'chars', user.length)
