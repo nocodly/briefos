@@ -13,16 +13,16 @@ Pattern: "what does X mean", "X meaning", "X meaning in business", "qué signifi
 | ballpark (figure) | high | page written 2026-12-07 (waiting «Публікуй») |
 | bandwidth (do you have the bandwidth) | high | page written 2026-12-07 (waiting «Публікуй») |
 | circle back | high | page written 2026-12-07 (waiting «Публікуй») |
-| touch base | medium | backlog |
+| touch base | medium | page written 2026-12-21 |
 | deliverables | high | page written 2026-12-14 (waiting «Публікуй») |
 | retainer | high | page written 2026-12-14 (waiting «Публікуй») |
-| kickoff (call / meeting) | medium | backlog |
+| kickoff (call / meeting) | medium | page written 2026-12-21 |
 | change request | medium | backlog |
 | out of scope | medium | backlog |
 | sign-off | medium | backlog |
 | EOD / COB | high | page written 2026-12-14 (waiting «Публікуй») |
 | ASAP | medium | backlog |
-| milestone (Upwork) | high | backlog |
+| milestone (Upwork) | high | page written 2026-12-21 |
 | invoice / net 15 / net 60 | medium | backlog |
 | hotfix | low | backlog |
 | wireframe / mockup | medium | backlog |
