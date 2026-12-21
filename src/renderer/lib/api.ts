@@ -240,6 +240,8 @@ export async function agentChatStream(
     totalCalls?: number
     events?: unknown[]
     now: string
+    /** IANA time zone, e.g. "Europe/Berlin": the server shows dates and times in it. */
+    tz?: string
     nativeLanguage?: string
   },
   onText: (soFar: string) => void,

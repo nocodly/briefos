@@ -108,6 +108,7 @@ async function send(mode: 'ask' | 'brief', question: string, model: ModelChoice)
         totalCalls: ctx.totalCalls,
         events: ctx.events,
         now: new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
         nativeLanguage
       },
       (soFar) => patch(answerId, { text: soFar }),

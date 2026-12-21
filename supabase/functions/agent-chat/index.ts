@@ -12,6 +12,7 @@ import { LIMITS } from '../_shared/plans.ts'
 //   totalCalls?: number,
 //   events?:   { title, start, end, location }[],          // calendar, brief only
 //   now:       string,        // the user's local date/time, e.g. "Mon 21 Dec 2026, 09:14"
+//   tz?:       string,        // the user's IANA time zone; call dates and events are shown in it
 //   nativeLanguage?: string
 // }
 //
@@ -34,11 +35,36 @@ interface AgentCall {
 
 const MAX_CONTEXT_CHARS = 40_000
 
+/** The user's IANA time zone from the app ("Europe/Berlin"); UTC if missing or unknown. */
+function safeZone(tz: unknown): string {
+  const z = String(tz ?? '').slice(0, 64)
+  try {
+    new Intl.DateTimeFormat('en-GB', { timeZone: z })
+    return z || 'UTC'
+  } catch {
+    return 'UTC'
+  }
+}
+
+/** "Mon 14 Dec 2026, 16:00" in the user's time zone, so relative dates and times read right. */
+function localTime(value: unknown, zone: string, withTime = true): string {
+  const d = new Date(typeof value === 'number' ? value : String(value ?? ''))
+  if (Number.isNaN(d.getTime())) return String(value ?? '?').slice(0, 40)
+  return d.toLocaleString('en-GB', {
+    timeZone: zone,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    ...(withTime ? { hour: '2-digit', minute: '2-digit', hour12: false } : {})
+  })
+}
+
 const str = (v: unknown, max: number) => String(v ?? '').slice(0, max)
 
-function formatCall(c: AgentCall, i: number): string {
+function formatCall(c: AgentCall, i: number, zone: string): string {
   const n = Number.isInteger(c.n) ? c.n : i + 1
-  const lines = [`[${n}] ${str(c.title, 200) || 'Call'} — ${str(c.startedAt, 40)}${c.durationMin ? `, ${c.durationMin} min` : ''}`]
+  const lines = [`[${n}] ${str(c.title, 200) || 'Call'} — call date: ${localTime(c.startedAt, zone)}${c.durationMin ? `, ${c.durationMin} min` : ''}`]
   const notes = str(c.notes, 6000).trim()
   if (notes) lines.push(`Notes:\n${notes}`)
   const decisions = (Array.isArray(c.decisions) ? c.decisions : []).map((d) => str(d, 300)).filter(Boolean).slice(0, 10)
@@ -66,16 +92,23 @@ function systemPrompt(mode: 'ask' | 'brief', native: string | null): string {
     '  If the calls do not answer the question, say so in one line and suggest what to search for.',
     '- After every claim that comes from a call, cite it as [n] with that call\'s number, e.g. "€800 per month [2]".',
     '  Cite only numbers that exist in CALLS. Several calls: [1][3].',
-    '- Resolve relative dates ("Friday", "next week") against the call\'s date and today\'s date.',
+    '- Dates: a relative due date ("tomorrow", "Friday", "next week") counts from that CALL\'s date, not from today.',
+    '  Example: "tomorrow" in a call on Mon 14 Dec = Tue 15 Dec. Then compare with TODAY: an open task whose date has',
+    '  passed is **overdue** — say so with the date ("overdue since Tue 15 Dec"). Write the real date, not just a weekday.',
+    '- Times: use the times exactly as given (they are already the user\'s local time). Never convert or add "UTC".',
+    '- Write tasks naturally from the user\'s side: "You send the contract to Anna", "Anna sends you the brand guide".',
+    '  Never write "Me" or "to Me".',
     '- Short and scannable: plain sentences and "-" bullets, **bold** for key facts. No headings above level ###, no tables.',
-    native ? `- Answer in ${native}, but keep quotes, names and amounts as they were said.` : '- Answer in the language of the question.'
+    mode === 'brief'
+      ? `- Write the whole brief, section headings included, in ${native ?? 'English'}. Keep names, amounts and quotes as they were said.`
+      : '- Answer in the language the QUESTION is written in. Keep names, amounts and quotes as they were said.'
   ]
   if (mode === 'brief') {
     return [
       ...common,
       '',
       'Task: write the user\'s DAILY BRIEF for today. Sections, each only if it has content:',
-      '### Today — calendar events (time, title) and tasks due today or overdue.',
+      '### Today — calendar events (local time, title), then tasks due today, then overdue tasks marked **overdue**.',
       '### This week — tasks and promises due in the next 7 days.',
       '### Open promises — what the user ("Me") promised and has not done, oldest first.',
       '### Waiting on others — what the other side promised the user.',
@@ -135,6 +168,7 @@ serve(async (req) => {
     totalCalls?: number
     events?: { title?: string; start?: number; end?: number; location?: string }[]
     now?: string
+    tz?: string
     nativeLanguage?: string
   }
   try {
@@ -149,11 +183,12 @@ serve(async (req) => {
   const native = str(body.nativeLanguage, 40).trim() || null
 
   const calls = (Array.isArray(body.calls) ? body.calls : []).slice(0, 30)
-  let context = calls.map(formatCall).join('\n\n')
+  const zone = safeZone(body.tz)
+  let context = calls.map((c, i) => formatCall(c, i, zone)).join('\n\n')
   if (context.length > MAX_CONTEXT_CHARS) context = `${context.slice(0, MAX_CONTEXT_CHARS)}\n…(cut)`
   const events = (Array.isArray(body.events) ? body.events : [])
     .slice(0, 20)
-    .map((e) => `- ${str(e.title, 200)} — ${e.start ? new Date(Number(e.start)).toISOString() : '?'}${e.location ? ` (${str(e.location, 120)})` : ''}`)
+    .map((e) => `- ${str(e.title, 200)} — ${e.start ? localTime(Number(e.start), zone) : '?'}${e.location ? ` (${str(e.location, 120)})` : ''}`)
     .join('\n')
   const history = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => m && typeof m.text === 'string' && m.text.trim())
@@ -179,7 +214,7 @@ serve(async (req) => {
 
   const system = systemPrompt(mode, native)
   const user =
-    `TODAY: ${str(body.now, 80) || new Date().toUTCString()}\n` +
+    `TODAY: ${str(body.now, 80) || localTime(Date.now(), zone)} (time zone ${zone}; all dates and times below are in this zone)\n` +
     `The user has ${Number(body.totalCalls) || calls.length} calls in total; these ${calls.length} were picked for this question.\n\n` +
     (mode === 'brief' ? `CALENDAR (next 24 h):\n${events || '(no calendar connected or no events)'}\n\n` : '') +
     `CALLS:\n${context || '(no calls yet)'}\n\n` +
