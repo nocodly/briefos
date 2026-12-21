@@ -4,7 +4,7 @@ export const circleBack: GlossaryTerm = {
   slug: 'circle-back',
   term: 'circle back',
   topic: 'meetings',
-  related: ['bandwidth', 'eta', 'ballpark'],
+  related: ['touch-base', 'bandwidth', 'eta', 'ballpark'],
   updated: '2026-12-07',
   text: {
     en: {
