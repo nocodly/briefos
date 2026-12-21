@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google'
 import { SITE } from '@/lib/site'
 import { Hits } from '@/components/Hits'
 import { SendLink } from '@/components/SendLink'
+import { AfterDownload } from '@/components/AfterDownload'
 import './globals.css'
 
 const display = Bricolage_Grotesque({
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Hits />
         <SendLink />
+        <AfterDownload />
       </body>
     </html>
   )
