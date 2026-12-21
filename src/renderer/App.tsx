@@ -7,6 +7,7 @@ import PeriodReport from './PeriodReport'
 import Settings from './Settings'
 import Tasks from './Tasks'
 import AgentPage from './AgentPage'
+import ChatPage from './ChatPage'
 import Integrations from './Integrations'
 import Profile from './Profile'
 import ImportPage from './ImportPage'
@@ -26,6 +27,7 @@ export type Page =
   | 'live'
   | 'meeting'
   | 'tasks'
+  | 'chat'
   | 'period'
   | 'agent'
   | 'integrations'
@@ -266,6 +268,7 @@ export default function App() {
         {page === 'live' && <LiveMeeting navigate={(p, id) => navigate(p, id)} />}
         {page === 'meeting' && <MeetingView id={activeMeetingId} navigate={navigate} />}
         {page === 'tasks' && <Tasks navigate={navigate} />}
+        {page === 'chat' && <ChatPage navigate={navigate} />}
         {page === 'period' && <PeriodReport />}
         {page === 'agent' && <AgentPage />}
         {page === 'integrations' && <Integrations navigate={navigate} />}
@@ -336,7 +339,7 @@ function Sidebar({
           Start call
           <span className="ml-auto font-mono text-[10.5px] text-white/70">Ctrl⇧B</span>
         </button>
-        {/* Kept short on purpose: calls, tasks, settings. Agent, integrations and
+        {/* Kept short on purpose: calls, chat, tasks, settings. Agent, integrations and
             period reports live under Settings → Advanced; import is on Calls. */}
         <NavItem
           icon="layout-list"
@@ -344,6 +347,7 @@ function Sidebar({
           active={page === 'dashboard' || page === 'meeting' || page === 'import'}
           onClick={() => navigate('dashboard')}
         />
+        <NavItem icon="message-chatbot" label="Chat" active={page === 'chat'} onClick={() => navigate('chat')} />
         <NavItem icon="checklist" label="Tasks" active={page === 'tasks'} onClick={() => navigate('tasks')} />
 
         {/* What's coming — and a nudge to tell us what to build. */}

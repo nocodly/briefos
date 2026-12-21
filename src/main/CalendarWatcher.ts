@@ -205,3 +205,8 @@ export async function testCalendar(url: string): Promise<{ ok: boolean; count: n
   await refresh(lastUrl)
   return { ok: !lastError, count: events.length, next: events.find((e) => e.end > Date.now()) ?? null, error: lastError }
 }
+
+/** Events that haven't ended yet (the next 24 h), for the daily brief. */
+export function upcomingEvents(now = Date.now()): CalEvent[] {
+  return events.filter((e) => e.end > now)
+}

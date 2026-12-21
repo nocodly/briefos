@@ -225,6 +225,56 @@ export async function askAiStream(
   return text.trim()
 }
 
+/**
+ * Minutama Agent chat over all calls (and the daily brief). The app picks the
+ * calls locally (agent:chatContext); the server only runs the chosen model.
+ * Streams the answer as plain text with [n] call citations.
+ */
+export async function agentChatStream(
+  input: {
+    mode: 'ask' | 'brief'
+    question?: string
+    messages?: { role: 'user' | 'assistant'; text: string }[]
+    model: 'gpt' | 'claude'
+    calls: unknown[]
+    totalCalls?: number
+    events?: unknown[]
+    now: string
+    nativeLanguage?: string
+  },
+  onText: (soFar: string) => void,
+  signal?: AbortSignal
+): Promise<{ text: string; model: string | null }> {
+  // Outside the try: a missing session must say "sign in again", not "no connection".
+  const auth = await token()
+  let res: Response
+  try {
+    res = await fetch(`${BASE}/agent-chat`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${auth}`, apikey: ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+      signal
+    })
+  } catch (err) {
+    if ((err as Error).name === 'AbortError') throw err
+    throw new ApiError(0, 'network', 'No connection to Minutama servers.')
+  }
+  if (!res.ok || !res.body) {
+    const payload = (await res.json().catch(() => ({}))) as { error?: { code?: string; message?: string } }
+    throw new ApiError(res.status, payload.error?.code ?? 'agent_failed', payload.error?.message ?? 'AI could not answer right now.')
+  }
+  const reader = res.body.getReader()
+  const dec = new TextDecoder()
+  let text = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    text += dec.decode(value, { stream: true })
+    if (text.trim()) onText(text.trim())
+  }
+  return { text: text.trim(), model: res.headers.get('X-Agent-Model') }
+}
+
 /** Short-lived secret for the "Test call" with the AI client (OpenAI Realtime voice). */
 export function demoCall(): Promise<{ secret: string; model: string }> {
   return call<{ secret: string; model: string }>('demo-call', '{}', true)
