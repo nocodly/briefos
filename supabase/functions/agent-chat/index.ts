@@ -196,7 +196,9 @@ serve(async (req) => {
     .map((m) => ({ role: m.role === 'assistant' ? ('assistant' as const) : ('user' as const), content: String(m.text).slice(0, 3000) }))
 
   // One counter for questions and briefs, both models (try_use_daily is atomic).
-  const cap = auth.limits.agentQuestionsPerDay
+  // Test accounts (secret AGENT_TEST_USERS = comma-separated user ids) are not limited.
+  const testUsers = (Deno.env.get('AGENT_TEST_USERS') ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+  const cap = testUsers.includes(auth.userId) ? 100_000 : auth.limits.agentQuestionsPerDay
   const { data: allowed, error } = await adminClient().rpc('try_use_daily', { p_user: auth.userId, p_kind: 'agent-chat', p_cap: cap })
   if (error) throw new Error(`try_use_daily failed: ${error.message}`)
   if (!allowed) {
