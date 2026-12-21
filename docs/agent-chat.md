@@ -72,8 +72,11 @@ The app sends only `model: 'gpt' | 'claude'`. The server maps it by plan
 
 | Plan | ChatGPT | Claude |
 |------|---------|--------|
-| Free, Pro | `gpt-4.1-mini` | `claude-haiku-5-5` |
-| Pro Max | `gpt-4.1` | `claude-sonnet-5-6` |
+| Free, Pro, Pro Max (start) | `gpt-4.1-mini` | `claude-haiku-5-5` |
+| Pro Max later (`AGENT_STRONG`) | `gpt-4.1` | `claude-sonnet-5-5` |
+
+For the start every plan uses the cheap pair (owner's decision, 2026-12-21).
+The stronger pair is kept in `AGENT_STRONG` for a later switch.
 
 Override without a code change with secrets `AGENT_GPT_MODEL_<TIER>` /
 `AGENT_CLAUDE_MODEL_<TIER>` (TIER = FREE, PRO, MAX). The used model id comes
@@ -85,7 +88,7 @@ back in the `X-Agent-Model` header and is shown under the answer.
 |------|-----------------------|
 | Free | 5 |
 | Pro | 50 |
-| Pro Max | 100 |
+| Pro Max | 30 |
 
 Over the limit → HTTP 402 `agent_quota`; the chat shows the message and a
 "See plans" button. Prices are unchanged.
@@ -99,14 +102,13 @@ Typical question: ~12k input tokens (8 calls) + ~500 output. Brief: ~8k in + ~70
 | claude-haiku-5-5 | $0.10 / $0.50 | **$0.0015** |
 | gpt-4.1-mini | ≈$0.40 / $1.60 (check OpenAI pricing) | **≈$0.006** |
 | gpt-4.1 | ≈$2 / $8 (check) | ≈$0.028 |
-| claude-sonnet-5-6 | $2 / $10 | **$0.029** |
+| claude-sonnet-5-5 (later) | check Anthropic pricing | ≈$0.03 |
 
 Claude prices: Anthropic docs, 2026-12-21. OpenAI prices are from memory: check
 them before release.
 
 Worst case per month if a user hits the cap every day: Pro 50 × 30 × $0.006 ≈ **$9**
-(GPT) or ≈ $2.3 (Haiku). Pro Max 100 × 30 × $0.029 ≈ $87. That is unrealistic, but
-lower the Max cap or keep Max on the fast pair if the margin matters. Realistic use
+(GPT) or ≈ $2.3 (Haiku). Pro Max on the cheap pair: 30 × 30 × $0.006 ≈ $5.4 a month at most. Realistic use
 (3–5 questions a day) is under $1 a month per user on the fast pair.
 
 ## Files

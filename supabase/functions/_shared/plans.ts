@@ -30,10 +30,11 @@ export interface PlanLimits {
   agentModels: { gpt: string; claude: string }
 }
 
-// Cheap, fast models for everyone; Pro Max gets the stronger pair.
+// For the start every plan, Pro Max included, uses the cheap, fast pair.
 // ~12k input + ~500 output tokens per question (see docs/agent-chat.md).
 const AGENT_FAST = { gpt: 'gpt-4.1-mini', claude: 'claude-haiku-5-5' }
-const AGENT_STRONG = { gpt: 'gpt-4.1', claude: 'claude-sonnet-5-6' }
+/** Stronger pair, not used yet: give it to Pro Max here, or per tier with the AGENT_*_MODEL_MAX secrets. */
+export const AGENT_STRONG = { gpt: 'gpt-4.1', claude: 'claude-sonnet-5-5' }
 
 export const FREE_TEMPLATES = ['client-call', 'general', 'one-on-one', 'standup'] as const
 export const ALL_TEMPLATES = [...FREE_TEMPLATES, 'sales-call', 'interview', 'customer-discovery'] as const
@@ -75,8 +76,8 @@ export const LIMITS: Record<Tier, PlanLimits> = {
     proFeatures: true,
     integrations: true,
     cardsPerCall: 400,
-    agentQuestionsPerDay: 100,
-    agentModels: AGENT_STRONG
+    agentQuestionsPerDay: 30,
+    agentModels: AGENT_FAST
   }
 }
 
