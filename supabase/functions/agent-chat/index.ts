@@ -246,7 +246,8 @@ serve(async (req) => {
   const mode = body.mode === 'brief' ? 'brief' : 'ask'
   const question = str(body.question, 2000).trim()
   if (mode === 'ask' && !question) throw new ApiError(400, 'bad_request', 'question is required.')
-  const choice = body.model === 'claude' ? 'claude' : 'gpt'
+  // Claude only once its key is on the server; until then GPT answers (the model name is shown under the answer).
+  const choice = body.model === 'claude' && Deno.env.get('ANTHROPIC_API_KEY') ? 'claude' : 'gpt'
   const native = str(body.nativeLanguage, 40).trim() || null
 
   const calls = (Array.isArray(body.calls) ? body.calls : []).slice(0, 30)
