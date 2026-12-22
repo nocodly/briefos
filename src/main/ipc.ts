@@ -485,6 +485,16 @@ export function registerIpcHandlers(): void {
   })
 
   // --- Tasks (action items across meetings) ---------------------------------
+  // Agent chat: pick the calls a question is about, on this computer. Only this
+  // compact context goes to the server with the question (docs/agent-chat.md).
+  handle('agent:chatContext', async (_e, p: { question?: string; mode?: 'ask' | 'brief' }) => {
+    if (p?.mode === 'brief') {
+      const { upcomingEvents } = await import('./CalendarWatcher')
+      const events = upcomingEvents().slice(0, 20).map((e) => ({ title: e.title, start: e.start, end: e.end, location: e.location }))
+      return { ...getDatabase().agentBrief(), events }
+    }
+    return { ...getDatabase().agentContext(String(p?.question ?? '').slice(0, 2000)), events: [] }
+  })
   handle('tasks:getAll', async () => getDatabase().getAllTasks())
   handle('tasks:setDone', async (_e, p: { meetingId: string; task: string; done: boolean }) => {
     getDatabase().setTaskDone(String(p.meetingId), String(p.task), Boolean(p.done))

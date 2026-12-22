@@ -5,6 +5,7 @@ import { app } from 'electron'
 import Database from 'better-sqlite3'
 import schemaSql from './schema.sql?raw'
 import type { ActionItem, TranscriptSegment } from '@shared/types'
+import { ftsQuery, keywords, rankCalls, type AgentCallRow, type AgentContext } from './AgentContext'
 
 // =============================================================================
 // BriefOSDatabase — all better-sqlite3 access. JSON columns are stringified on
@@ -158,6 +159,91 @@ export class BriefOSDatabase {
       }
     }
     return out
+  }
+
+  // ─── AGENT CHAT (questions across all calls) ──────────────────────────
+
+  private taskDoneMap(): Map<string, boolean> {
+    return new Map(
+      (this.db.prepare('SELECT meeting_id, task_key, done FROM task_status').all() as {
+        meeting_id: string
+        task_key: string
+        done: number
+      }[]).map((r) => [`${r.meeting_id}::${r.task_key}`, r.done === 1])
+    )
+  }
+
+  private agentRows(): AgentCallRow[] {
+    return this.db
+      .prepare(
+        `SELECT m.id, m.title, m.started_at, m.duration_s, m.enhanced_notes, m.user_notes,
+                s.tldr, s.decisions, s.action_items
+           FROM meetings m LEFT JOIN summaries s ON s.meeting_id = m.id
+          WHERE COALESCE(m.status, 'done') <> 'recording'
+          ORDER BY m.started_at DESC
+          LIMIT 1000`
+      )
+      .all() as AgentCallRow[]
+  }
+
+  /** The calls a chat question is about (see AgentContext.ts). Local only. */
+  agentContext(question: string): AgentContext {
+    const rows = this.agentRows()
+    const fts = new Map<string, { hits: number; quotes: string[] }>()
+    const q = ftsQuery(keywords(question))
+    if (q) {
+      try {
+        const hits = this.db
+          .prepare(
+            `SELECT meeting_id, speaker, text, rank FROM transcript_fts
+              WHERE transcript_fts MATCH ? ORDER BY rank LIMIT 400`
+          )
+          .all(q) as { meeting_id: string; speaker: string; text: string }[]
+        for (const h of hits) {
+          const cur = fts.get(h.meeting_id) ?? { hits: 0, quotes: [] }
+          cur.hits++
+          if (cur.quotes.length < 4) cur.quotes.push(`${h.speaker}: ${h.text.slice(0, 300)}`)
+          fts.set(h.meeting_id, cur)
+        }
+      } catch (err) {
+        console.warn('[db] agent fts query failed', (err as Error).message)
+      }
+    }
+    const ctx = rankCalls({ question, rows, fts, done: this.taskDoneMap() })
+    console.log('[db] agent context:', ctx.calls.length, 'of', ctx.totalCalls, 'calls, fts hits in', fts.size)
+    return ctx
+  }
+
+  /**
+   * Daily brief: calls of the last 7 days, plus every older call that still
+   * has an open task (so promises from a month ago don't get lost).
+   */
+  agentBrief(now = new Date()): AgentContext {
+    const rows = this.agentRows()
+    const done = this.taskDoneMap()
+    const weekAgo = now.getTime() - 7 * 86_400_000
+    const hasOpen = (r: AgentCallRow) => {
+      try {
+        const items = JSON.parse(r.action_items ?? '[]') as { task?: string }[]
+        return items.some((a) => a?.task && !done.get(`${r.id}::${a.task}`))
+      } catch {
+        return false
+      }
+    }
+    const pick = rows.filter((r) => Date.parse(r.started_at) >= weekAgo || hasOpen(r)).slice(0, 25)
+    const ctx = rankCalls({
+      question: '',
+      rows: pick,
+      keepAll: true,
+      fts: new Map(),
+      done,
+      now,
+      maxCalls: 25,
+      budget: 18_000
+    })
+    // Only open items matter for the brief.
+    for (const c of ctx.calls) c.actionItems = c.actionItems.filter((a) => !a.done)
+    return { ...ctx, totalCalls: rows.length }
   }
 
   setTaskDone(meetingId: string, task: string, done: boolean): void {

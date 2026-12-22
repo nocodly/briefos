@@ -206,7 +206,7 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
   return (
     <div className="min-h-screen flex font-body text-text p-3 gap-3">
       {/* ── Left: brand panel ── */}
-      <div className="relative w-[420px] flex-shrink-0 rounded-panel border border-border-soft bg-[#121317] overflow-hidden flex flex-col justify-between p-10 text-white">
+      <div className="relative hidden md:flex md:w-[340px] lg:w-[420px] flex-shrink-0 rounded-panel border border-border-soft bg-[#121317] overflow-hidden flex-col justify-between p-8 lg:p-10 text-white">
         <div className="pointer-events-none absolute -top-28 -left-20 h-80 w-80 rounded-full bg-accent/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 right-[-80px] h-96 w-96 rounded-full bg-accent/12 blur-3xl" />
 
@@ -254,8 +254,13 @@ export default function AuthScreen({ onAuthSuccess }: Props) {
       </div>
 
       {/* ── Right: form ── */}
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="glass-strong w-full max-w-[400px] rounded-panel p-8">
+      <div className="flex-1 min-w-0 flex items-center justify-center p-4 sm:p-6">
+        <div className="glass-strong w-full max-w-[400px] rounded-panel p-6 sm:p-8">
+          {/* Narrow window: the left brand panel is hidden, keep the wordmark. */}
+          <div className="mb-6 flex items-center gap-2 md:hidden">
+            <LogoMark size={28} />
+            <span className="font-brand font-bold text-[18px] tracking-[-0.02em]">Minutama</span>
+          </div>
           {mode !== 'normal' ? (
             <form onSubmit={mode === 'forgot' ? handleForgot : handleReset} className="space-y-4">
               <h2 className="font-display font-semibold text-[24px]">

@@ -24,7 +24,17 @@ export interface PlanLimits {
   integrations: boolean
   /** AI question cards per call. */
   cardsPerCall: number
+  /** Agent chat questions (incl. daily briefs) per UTC day, all models together. */
+  agentQuestionsPerDay: number
+  /** Agent chat: picker choice → server-side model id (env can override, see agent-chat). */
+  agentModels: { gpt: string; claude: string }
 }
+
+// For the start every plan, Pro Max included, uses the cheap, fast pair.
+// ~12k input + ~500 output tokens per question (see docs/agent-chat.md).
+const AGENT_FAST = { gpt: 'gpt-4.1-mini', claude: 'claude-haiku-5-5' }
+/** Stronger pair, not used yet: give it to Pro Max here, or per tier with the AGENT_*_MODEL_MAX secrets. */
+export const AGENT_STRONG = { gpt: 'gpt-4.1', claude: 'claude-sonnet-5-5' }
 
 export const FREE_TEMPLATES = ['client-call', 'general', 'one-on-one', 'standup'] as const
 export const ALL_TEMPLATES = [...FREE_TEMPLATES, 'sales-call', 'interview', 'customer-discovery'] as const
@@ -39,7 +49,9 @@ export const LIMITS: Record<Tier, PlanLimits> = {
     templates: FREE_TEMPLATES,
     proFeatures: false,
     integrations: false,
-    cardsPerCall: 20
+    cardsPerCall: 20,
+    agentQuestionsPerDay: 5,
+    agentModels: AGENT_FAST
   },
   pro: {
     tier: 'pro',
@@ -50,7 +62,9 @@ export const LIMITS: Record<Tier, PlanLimits> = {
     templates: ALL_TEMPLATES,
     proFeatures: true,
     integrations: false,
-    cardsPerCall: 200
+    cardsPerCall: 200,
+    agentQuestionsPerDay: 50,
+    agentModels: AGENT_FAST
   },
   max: {
     tier: 'max',
@@ -61,7 +75,9 @@ export const LIMITS: Record<Tier, PlanLimits> = {
     templates: ALL_TEMPLATES,
     proFeatures: true,
     integrations: true,
-    cardsPerCall: 400
+    cardsPerCall: 400,
+    agentQuestionsPerDay: 30,
+    agentModels: AGENT_FAST
   }
 }
 
