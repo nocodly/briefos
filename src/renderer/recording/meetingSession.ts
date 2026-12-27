@@ -356,7 +356,7 @@ async function runJob(job: Job): Promise<void> {
 
 // ─── Capture ────────────────────────────────────────────────────────────────
 async function getMic(): Promise<MediaStream> {
-  return navigator.mediaDevices.getUserMedia({
+  const stream = await navigator.mediaDevices.getUserMedia({
     // autoGainControl is OFF on purpose: Chromium's AGC changes the Windows
     // microphone volume itself, for every app. During a call that fought the
     // call app's own gain/echo control (Zoom, Meet, Teams…), and the other side
@@ -364,6 +364,12 @@ async function getMic(): Promise<MediaStream> {
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
     video: false
   })
+  const t = stream.getAudioTracks()[0]
+  t?.addEventListener('ended', () => {
+    console.warn('[session] microphone track ended')
+    onTrackEnded(t)
+  })
+  return stream
 }
 
 /**
@@ -389,12 +395,173 @@ async function getSystemAudio(): Promise<{ audio: MediaStream; capture: MediaStr
     }
     const t = tracks[0]
     console.log('[session] loopback audio track', t.label, t.readyState, JSON.stringify(t.getSettings()))
-    t.addEventListener('ended', () => console.warn('[session] loopback audio track ended'))
+    t.addEventListener('ended', () => {
+      console.warn('[session] loopback audio track ended')
+      onTrackEnded(t)
+    })
     t.addEventListener('mute', () => console.warn('[session] loopback audio track muted'))
     return { audio: new MediaStream(tracks), capture }
   } catch (err) {
     console.warn('[session] system audio unavailable', err)
     return null
+  }
+}
+
+// ─── Audio device changes during a call ─────────────────────────────────────
+// Windows ties both captures to the devices that were the default when the call
+// started. Headphones off/on moved the sound elsewhere: the client's channel
+// went silent, their voice came back through the mic as "You", and after the
+// device disappeared nothing was recorded at all. So the call follows the
+// current default devices: on a change the capture is opened again and the
+// running recorders and captions continue on it.
+
+interface Defaults {
+  input: string
+  output: string
+}
+let devices: Defaults | null = null
+let devicePoll: ReturnType<typeof setInterval> | null = null
+let deviceTimer: ReturnType<typeof setTimeout> | null = null
+let refreshing = false
+let refreshAgain = false
+let echoGate: EchoGate | undefined
+
+/** What Windows plays to and records from right now. */
+async function defaultDevices(): Promise<Defaults> {
+  const list = await navigator.mediaDevices.enumerateDevices()
+  const of = (kind: MediaDeviceKind): string => {
+    const all = list.filter((d) => d.kind === kind)
+    const d = all.find((x) => x.deviceId === 'default') ?? all[0]
+    return d ? `${d.groupId}|${d.label}` : ''
+  }
+  return { input: of('audioinput'), output: of('audiooutput') }
+}
+
+function inCall(): boolean {
+  return get().status === 'recording' || get().status === 'paused'
+}
+
+const isLive = (st: MediaStream | undefined): boolean =>
+  Boolean(st?.getAudioTracks().some((t) => t.readyState === 'live'))
+
+function onTrackEnded(t: MediaStreamTrack): void {
+  if (streams.some((st) => st.getTracks().includes(t))) scheduleDeviceCheck()
+}
+
+function scheduleDeviceCheck(delay = 400): void {
+  if (deviceTimer) clearTimeout(deviceTimer)
+  // Windows reports one change as several events; wait until it settles.
+  deviceTimer = setTimeout(() => {
+    deviceTimer = null
+    void followDevices()
+  }, delay)
+}
+
+const onDeviceChange = (): void => scheduleDeviceCheck()
+
+function watchDevices(): void {
+  unwatchDevices()
+  void defaultDevices().then((d) => {
+    devices ??= d
+  }).catch(() => {})
+  navigator.mediaDevices.addEventListener('devicechange', onDeviceChange)
+  // Changing only the default output does not always raise devicechange.
+  devicePoll = setInterval(() => {
+    if (!refreshing && !deviceTimer) void followDevices()
+  }, 2000)
+}
+
+function unwatchDevices(): void {
+  navigator.mediaDevices.removeEventListener('devicechange', onDeviceChange)
+  if (devicePoll) clearInterval(devicePoll)
+  if (deviceTimer) clearTimeout(deviceTimer)
+  devicePoll = null
+  deviceTimer = null
+  devices = null
+  echoGate = undefined
+}
+
+const DEVICE_ERROR = 'The sound device changed and could not be captured. Trying again…'
+
+/** Reopen whatever no longer matches the current default devices. */
+async function followDevices(): Promise<void> {
+  if (refreshing) {
+    refreshAgain = true
+    return
+  }
+  if (!inCall()) return
+  refreshing = true
+  const call = get().meetingId
+  const same = (): boolean => inCall() && get().meetingId === call
+  try {
+    const now = await defaultDevices()
+    if (!same()) return
+    const was = devices ?? now
+    devices = { ...was }
+    const [mic, , audio] = streams
+    const outputMoved = Boolean(recorders.them) && (now.output !== was.output || !isLive(audio))
+    const inputMoved = now.input !== was.input || !isLive(mic)
+    if (!outputMoved && !inputMoved) return
+    console.log('[session] audio device changed', JSON.stringify({ outputMoved, inputMoved }))
+    let ok = true
+
+    if (outputMoved) {
+      // Until the client's channel is back there is nothing to compare the mic
+      // with, and their voice from the speakers would be written down as yours.
+      transcribers.me?.pause()
+      try {
+        const sys = await getSystemAudio()
+        if (!same()) {
+          sys && [sys.capture, sys.audio].forEach((st) => st.getTracks().forEach((t) => t.stop()))
+          return
+        }
+        if (sys) {
+          const old = streams.slice(1)
+          streams = [streams[0], sys.capture, sys.audio]
+          echoGate?.reset()
+          transcribers.them?.replaceStream(sys.audio)
+          await recorders.them?.replaceStream(sys.audio)
+          old.forEach((st) => st.getTracks().forEach((t) => t.stop()))
+          devices.output = now.output
+        } else ok = false
+      } finally {
+        if (get().status === 'recording') transcribers.me?.resume()
+      }
+    }
+
+    if (inputMoved && same()) {
+      try {
+        const next = await getMic()
+        if (!same()) {
+          next.getTracks().forEach((t) => t.stop())
+          return
+        }
+        const old = streams[0]
+        streams = [next, ...streams.slice(1)]
+        echoGate?.reset()
+        transcribers.me?.replaceStream(next)
+        await recorders.me?.replaceStream(next)
+        old?.getTracks().forEach((t) => t.stop())
+        devices.input = now.input
+      } catch (err) {
+        console.warn('[session] microphone unavailable after device change', (err as Error).message)
+        ok = false
+      }
+    }
+
+    if (!same()) return
+    // Not captured yet: the poll tries again in 2 s.
+    if (!ok) set({ error: DEVICE_ERROR })
+    else if (get().error === DEVICE_ERROR) set({ error: null })
+    console.log('[session] audio device change', ok ? 'done' : 'incomplete')
+  } catch (err) {
+    console.warn('[session] device change failed', (err as Error).message)
+  } finally {
+    refreshing = false
+    if (refreshAgain) {
+      refreshAgain = false
+      scheduleDeviceCheck()
+    }
   }
 }
 
@@ -1333,6 +1500,7 @@ async function startLive(system: MediaStream | null, mic: MediaStream): Promise<
   // The loopback channel tells the mic channel when the client is speaking, so
   // their voice coming back through the speakers is not transcribed as "You".
   const gate = system ? new EchoGate() : undefined
+  echoGate = gate
   if (system) transcribers.them = makeTranscriber('them', system, serverId, gate)
   transcribers.me = makeTranscriber('me', mic, serverId, gate)
   // Both sides connect at the same time (your side used to wait for the
@@ -1476,6 +1644,7 @@ export async function startMeeting_(templateId?: string, opts: { context?: strin
     report()
     console.log('[session] recording', meetingId)
     void startLive(system, mic)
+    watchDevices()
   } catch (err) {
     streams.forEach((st) => st.getTracks().forEach((t) => t.stop()))
     streams = []
@@ -1522,6 +1691,7 @@ export async function stopMeeting(): Promise<void> {
     d.stop()
   }
   console.log('[session] stopping')
+  unwatchDevices()
   const durationMs = timeline()
   track('meeting_finished', {
     minutes: Math.round(durationMs / 60_000),

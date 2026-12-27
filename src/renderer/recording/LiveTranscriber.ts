@@ -21,6 +21,9 @@ export interface LiveEvents {
   onStatus: (status: 'connecting' | 'live' | 'failed' | 'stopped') => void
 }
 
+/** Cautious first guess, until the real level is learned. */
+const START_COUPLING = 1.2
+
 /**
  * Echo gate for the mic channel. With speakers (no headphones) the client's
  * voice plays out loud and the mic hears it again; without a gate it shows up
@@ -33,7 +36,18 @@ export class EchoGate {
   private far: { at: number; rms: number }[] = []
   private lastFarVoice = -1e9
   /** Mic level / loopback level while only the client speaks (learned). */
-  private coupling = 1.2
+  private coupling = START_COUPLING
+
+  /**
+   * The sound output or the mic changed (headphones on/off): what was learned
+   * no longer holds. With headphones the coupling falls to almost nothing, and
+   * keeping it would let the client's voice from the speakers through as "You".
+   */
+  reset(): void {
+    this.far = []
+    this.lastFarVoice = -1e9
+    this.coupling = START_COUPLING
+  }
 
   /** Loopback (client) level, called for every frame of the 'them' channel. */
   far_(rms: number): void {
@@ -117,16 +131,34 @@ export class LiveTranscriber {
     // An AudioContext + ScriptProcessor on the Windows loopback stream crashed
     // the renderer in Electron 28 / Chromium 120 (access violation), so no Web
     // Audio graph here. Frames come at the device rate; we resample to 24 kHz.
-    const Processor = (window as unknown as { MediaStreamTrackProcessor?: TrackProcessorCtor }).MediaStreamTrackProcessor
-    const source = this.stream.getAudioTracks()[0]
-    if (!Processor || !source) {
+    if (!this.openReader()) {
       this.setStatus('failed')
       return
     }
+    await this.connect()
+  }
+
+  private openReader(): boolean {
+    const Processor = (window as unknown as { MediaStreamTrackProcessor?: TrackProcessorCtor }).MediaStreamTrackProcessor
+    const source = this.stream.getAudioTracks()[0]
+    if (!Processor || !source) return false
     this.track = source.clone()
     this.reader = new Processor({ track: this.track }).readable.getReader()
     void this.readLoop()
-    await this.connect()
+    return true
+  }
+
+  /** Continue on another audio device; the connection and the captions stay. */
+  replaceStream(stream: MediaStream): void {
+    if (this.stopped) return
+    this.commit()
+    void this.reader?.cancel().catch(() => {})
+    this.track?.stop()
+    this.stream = stream
+    this.carry = new Float32Array(0)
+    this.srcPos = 0
+    this.gain = 1
+    this.openReader()
   }
 
   private async readLoop(): Promise<void> {
@@ -149,7 +181,7 @@ export class LiveTranscriber {
         } finally {
           value.close()
         }
-        if (!this.stopped) this.onAudio(this.resample(buf))
+        if (!this.stopped && this.reader === reader) this.onAudio(this.resample(buf))
       }
     } catch (err) {
       if (!this.stopped) console.warn('[live] audio reader stopped', (err as Error).message)

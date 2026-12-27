@@ -41,8 +41,11 @@ export class ChannelRecorder {
   private recorder: MediaRecorder | null = null
   private rotateTimer: number | null = null
   private meterTimer: number | null = null
-  private audioCtx: AudioContext
-  private analyser: AnalyserNode
+  private audioCtx!: AudioContext
+  private analyser!: AnalyserNode
+  /** Recording should be running (not paused or stopped). */
+  private wanted = false
+  private swapping = false
   private buffer: Float32Array<ArrayBuffer>
   private chunkPeak = 0
   private chunkStart = 0
@@ -61,12 +64,30 @@ export class ChannelRecorder {
     private onChunk: (chunk: AudioChunk) => void,
     private opts: { splitOnPause?: boolean } = {}
   ) {
+    this.openMeter()
+    this.buffer = new Float32Array(new ArrayBuffer(this.analyser.fftSize * 4))
+  }
+
+  private openMeter(): void {
     this.audioCtx = new AudioContext()
-    const source = this.audioCtx.createMediaStreamSource(stream)
     this.analyser = this.audioCtx.createAnalyser()
     this.analyser.fftSize = 1024
-    source.connect(this.analyser)
-    this.buffer = new Float32Array(new ArrayBuffer(this.analyser.fftSize * 4))
+    this.audioCtx.createMediaStreamSource(this.stream).connect(this.analyser)
+  }
+
+  /** Continue on another audio device: the current chunk is emitted, a new one starts. */
+  async replaceStream(stream: MediaStream): Promise<void> {
+    this.swapping = true
+    try {
+      await this.endChunk()
+      this.stream = stream
+      const old = this.audioCtx
+      this.openMeter()
+      await old.close().catch(() => {})
+    } finally {
+      this.swapping = false
+    }
+    this.beginChunk()
   }
 
   static isSupported(): boolean {
@@ -74,21 +95,25 @@ export class ChannelRecorder {
   }
 
   start(): void {
+    this.wanted = true
     this.meterTimer = window.setInterval(() => this.sampleLevel(), 150)
     this.beginChunk()
   }
 
   /** Finish the current chunk (it is emitted) and stop until resume(). */
   async pause(): Promise<void> {
+    this.wanted = false
     await this.endChunk()
   }
 
   resume(): void {
-    if (!this.recorder) this.beginChunk()
+    this.wanted = true
+    this.beginChunk()
   }
 
   /** Emit the final chunk and release audio resources. */
   async stop(): Promise<void> {
+    this.wanted = false
     await this.endChunk()
     if (this.meterTimer !== null) window.clearInterval(this.meterTimer)
     this.meterTimer = null
@@ -125,6 +150,9 @@ export class ChannelRecorder {
   }
 
   private beginChunk(): void {
+    if (!this.wanted || this.swapping || this.recorder) return
+    // The device is gone; replaceStream() starts the next chunk.
+    if (!this.stream.getAudioTracks().some((t) => t.readyState === 'live')) return
     const parts: Blob[] = []
     const startMs = this.timeline()
     const t0 = performance.now()
