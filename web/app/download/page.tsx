@@ -36,7 +36,7 @@ export default function DownloadPage() {
           </p>
         </div>
 
-        <div className="mx-auto mt-16 grid max-w-4xl gap-5 md:grid-cols-2">
+        <div className="mx-auto mt-16 grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-2">
           <div className="rounded-xl2 border border-line bg-white p-7">
             <h2 className="font-display text-[20px] font-bold">Get started in a minute</h2>
             <ol className="mt-4 space-y-3">
