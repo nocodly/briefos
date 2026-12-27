@@ -33,7 +33,7 @@ For each, oldest first:
    - Changed `supabase/functions/<fn>/` → `npx supabase functions deploy <fn> --remote=ijxqtdthzrhkbcxvllei --yes` (+ `--no-verify-jwt` for stripe-webhook, web-hit, app-hit, send-link, ops-bot).
    - New file in `supabase/migrations/` → check it is safe to run twice (if not exists / on conflict), then `npx supabase db query -f <file> --remote=ijxqtdthzrhkbcxvllei --yes`.
    - Changed `src/` (Windows app) → it reaches users only with a new app release: say so in the result; don't build or upload a release.
-   - Website: wait ~4 minutes, then `node scripts/health-check.mjs`; open the changed page on https://minutama.com and confirm the change is there.
+   - Website: wait ~4 minutes, then `node scripts/health-check.mjs`; open https://minutama.com/?nocount=1 once (your visits are then not counted), then the changed page on https://minutama.com and confirm the change is there.
    - Changed the sitemap or added pages → `node scripts/indexnow.mjs`.
 4. `update <id> published --result "<what is live, links>"`. Delete the branch locally and on origin if it was pushed separately.
 5. If the owner's checkout has no local changes (`git -C <repo> status --porcelain` empty), `git -C <repo> pull --rebase` so it stays current; otherwise leave it and mention it.

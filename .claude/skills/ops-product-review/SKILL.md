@@ -17,6 +17,8 @@ Goal: more of the right visitors download Minutama, start a call, and later pay.
 - Write the biggest drop-off in one sentence. With tiny numbers (< 30 visits a week), say the data is too small and review qualitatively.
 
 ## 2. Review the page like a visitor (5-second test)
+Before anything else open https://minutama.com/?nocount=1 once in the browser you use (and again if its site data was cleared): it marks that browser so your visits are not counted as visitors.
+
 Open https://minutama.com, /es, /pt/freelancers on desktop and on a phone (built-in browser, mobile preset). Check:
 - In 5 seconds: is it clear what it is, for whom, and what to do next?
 - Is the main button visible without scrolling, and does it work on a phone (email-link dialog)?

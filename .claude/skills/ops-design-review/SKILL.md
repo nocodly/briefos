@@ -8,6 +8,7 @@ description: Review the design of minutama.com on desktop and phone — layout, 
 Style: dark landing (night #0B0C0F, tangerine #FF6A3D, glass cards, Bricolage Grotesque + Inter), light legal/glossary pages (paper #FBFAF7, ink #15171C). Tokens in `web/tailwind.config.ts`, components in `web/components/`.
 
 ## 1. Look
+Before anything else open https://minutama.com/?nocount=1 once in the browser you use (and again if its site data was cleared): it marks that browser so your visits are not counted as visitors.
 With the built-in browser (Claude_Browser tools): open https://minutama.com, /es, /pricing section (#pricing), /download, /glossary and one glossary term. For each: desktop screenshot, then `resize_window` preset mobile, reload, screenshot, then back to desktop.
 Check on the phone: no horizontal scroll (`document.documentElement.scrollWidth - innerWidth` must be ≤ 0), buttons ≥ 44 px tall, text ≥ 14 px, nothing cut off, the download button opens the email dialog.
 
