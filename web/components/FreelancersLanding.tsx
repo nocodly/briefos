@@ -199,7 +199,7 @@ export function FreelancersLanding({ locale }: { locale: Locale }) {
             <h2 className="font-display text-[26px] font-bold">{t.final.macTitle}</h2>
             <p className="mt-2 text-ink-2">{t.final.macText}</p>
             <div className="mt-6">
-              <Waitlist />
+              <Waitlist locale={locale} />
             </div>
           </div>
         </section>
