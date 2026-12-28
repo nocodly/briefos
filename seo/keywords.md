@@ -10,19 +10,19 @@ Pattern: "what does X mean", "X meaning", "X meaning in business", "qué signifi
 | net 30 | high | page written (live) |
 | ETA | high | page written (live) |
 | scope creep | high | page written (live) |
-| ballpark (figure) | high | page written 2026-12-07 (waiting «Публікуй») |
-| bandwidth (do you have the bandwidth) | high | page written 2026-12-07 (waiting «Публікуй») |
-| circle back | high | page written 2026-12-07 (waiting «Публікуй») |
-| touch base | medium | page written 2026-12-21 |
-| deliverables | high | page written 2026-12-14 (waiting «Публікуй») |
-| retainer | high | page written 2026-12-14 (waiting «Публікуй») |
-| kickoff (call / meeting) | medium | page written 2026-12-21 |
-| change request | medium | backlog |
-| out of scope | medium | backlog |
-| sign-off | medium | backlog |
-| EOD / COB | high | page written 2026-12-14 (waiting «Публікуй») |
+| ballpark (figure) | high | page written 2026-12-07 (live) |
+| bandwidth (do you have the bandwidth) | high | page written 2026-12-07 (live) |
+| circle back | high | page written 2026-12-07 (live) |
+| touch base | medium | page written 2026-12-21 (live) |
+| deliverables | high | page written 2026-12-14 (live) |
+| retainer | high | page written 2026-12-14 (live) |
+| kickoff (call / meeting) | medium | page written 2026-12-21 (live) |
+| change request | medium | page written 2026-12-28 (waiting «Публікуй») |
+| out of scope | medium | page written 2026-12-28 (waiting «Публікуй») |
+| sign-off | medium | page written 2026-12-28 (waiting «Публікуй») |
+| EOD / COB | high | page written 2026-12-14 (live) |
 | ASAP | medium | backlog |
-| milestone (Upwork) | high | page written 2026-12-21 |
+| milestone (Upwork) | high | page written 2026-12-21 (live) |
 | invoice / net 15 / net 60 | medium | backlog |
 | hotfix | low | backlog |
 | wireframe / mockup | medium | backlog |
