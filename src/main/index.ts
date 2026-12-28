@@ -408,7 +408,7 @@ if (!gotLock) {
 
     // Auto-update from GitHub Releases (no-op in dev).
     if (app.isPackaged) {
-      initAutoUpdater()
+      initAutoUpdater({ isRecording: () => getCapsule().mode === 'recording' })
     }
 
     app.on('activate', () => {

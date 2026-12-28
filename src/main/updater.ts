@@ -4,13 +4,22 @@ import { sendToRenderer } from './ipc'
 // electron-updater ships as CommonJS; destructure the default export under ESM.
 const { autoUpdater } = pkg
 
+const CHECK_EVERY_MS = 60 * 60 * 1000
+/** After a failed check (offline, Wi-Fi not back yet after sleep). */
+const RETRY_MS = 5 * 60 * 1000
+const TICK_MS = 60 * 1000
+
 // Auto-update from GitHub Releases (configured in electron-builder.yml > publish).
 // Only invoked from index.ts when app.isPackaged — no-op in development.
-export function initAutoUpdater(): void {
+export function initAutoUpdater(opts: { isRecording: () => boolean }): void {
   console.log('[updater] initializing auto-updater')
 
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallOnAppQuit = true
+
+  // Downloaded: it installs on restart, so there is nothing more to look for
+  // (another check would only bring back a "Restart" message the user closed).
+  let ready = false
 
   autoUpdater.on('checking-for-update', () => {
     console.log('[updater] checking for update')
@@ -35,6 +44,7 @@ export function initAutoUpdater(): void {
 
   autoUpdater.on('update-downloaded', (info) => {
     console.log('[updater] update downloaded:', info.version)
+    ready = true
     sendToRenderer('updater:status', { state: 'downloaded', version: info.version })
   })
 
@@ -43,15 +53,23 @@ export function initAutoUpdater(): void {
     sendToRenderer('updater:status', { state: 'error', error: String(err) })
   })
 
-  // Check on startup, then every 4 hours.
-  autoUpdater.checkForUpdatesAndNotify().catch((err) => {
-    console.error('[updater] checkForUpdatesAndNotify failed', err)
-  })
-  setInterval(() => {
+  // Check on startup, then every hour by the wall clock. A plain hourly timer
+  // stops while the PC sleeps, so a laptop that is closed at night could go
+  // days without a check; the short tick notices the jump right after waking.
+  let nextAt = 0
+  const check = (): void => {
+    nextAt = Date.now() + CHECK_EVERY_MS
     autoUpdater.checkForUpdatesAndNotify().catch((err) => {
-      console.error('[updater] periodic check failed', err)
+      console.error('[updater] check failed', err)
+      nextAt = Date.now() + RETRY_MS
     })
-  }, 4 * 60 * 60 * 1000)
+  }
+  check()
+  setInterval(() => {
+    // Never download in the middle of a call.
+    if (ready || Date.now() < nextAt || opts.isRecording()) return
+    check()
+  }, TICK_MS)
 }
 
 /** Manually trigger install + restart (e.g. from a renderer "Restart now" button). */
