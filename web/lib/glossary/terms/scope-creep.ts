@@ -4,7 +4,7 @@ export const scopeCreep: GlossaryTerm = {
   slug: 'scope-creep',
   term: 'scope creep',
   topic: 'scope',
-  related: ['deliverables', 'eta', 'ballpark'],
+  related: ['change-request', 'out-of-scope', 'deliverables', 'ballpark'],
   updated: '2026-12-04',
   text: {
     en: {
