@@ -13,11 +13,14 @@ import { eod } from './terms/eod'
 import { milestone } from './terms/milestone'
 import { touchBase } from './terms/touch-base'
 import { kickoff } from './terms/kickoff'
+import { changeRequest } from './terms/change-request'
+import { outOfScope } from './terms/out-of-scope'
+import { signOff } from './terms/sign-off'
 
 export type { GLang, GlossaryTerm } from './types'
 
 /** All published terms. Add a new term: write ./terms/<slug>.ts and list it here. */
-export const TERMS: GlossaryTerm[] = [net30, eta, scopeCreep, ballpark, bandwidth, circleBack, deliverables, retainer, eod, milestone, touchBase, kickoff]
+export const TERMS: GlossaryTerm[] = [net30, eta, scopeCreep, ballpark, bandwidth, circleBack, deliverables, retainer, eod, milestone, touchBase, kickoff, changeRequest, outOfScope, signOff]
 
 export const BASE = Object.fromEntries(LOCALE_CODES.map((l) => [l, `${LOCALES[l].prefix}/glossary`])) as Record<GLang, string>
 

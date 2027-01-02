@@ -4,7 +4,7 @@ export const deliverables: GlossaryTerm = {
   slug: 'deliverables',
   term: 'deliverables',
   topic: 'scope',
-  related: ['scope-creep', 'milestone', 'eta', 'retainer'],
+  related: ['scope-creep', 'milestone', 'sign-off', 'retainer'],
   updated: '2026-12-14',
   text: {
     en: {
