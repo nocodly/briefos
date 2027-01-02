@@ -18,7 +18,8 @@ Parts: Electron app `src/` (main + renderer), website `web/`, server `supabase/f
 ## B. Maintenance (Saturday)
 - Dependencies: `npm outdated` and `npm audit --omit=dev` in the root and in `web/`. Propose updates; security fixes with `high/critical` first. Do not upgrade major versions on your own.
 - Website speed from Cloudflare (last 7 days, phones):
-  `cf analytics sql get --query "SELECT quantile(0.75)(largestContentfulPaintUs)/1000 AS lcp_ms, quantile(0.75)(cumulativeLayoutShift) AS cls, quantile(0.75)(interactionToNextPaintUs)/1000 AS inp_ms, count() n FROM events.rumWebvitalsEvents WHERE accountTag='e2d0c121e1b2754ad2a706796b1770ab' AND siteTag='96be2b15fee54ddfad4996fbf84e4262' AND deviceType='mobile' AND timestamp > now() - INTERVAL 7 DAY"`
+  `cf analytics sql get --query "SELECT deviceType, quantileWeighted(0.75, largestContentfulPaintUs, 1)/1000 AS lcp_ms, count() n FROM events.rumWebvitalsEvents WHERE accountTag='e2d0c121e1b2754ad2a706796b1770ab' AND siteTag='96be2b15fee54ddfad4996fbf84e4262' AND largestContentfulPaintUs >= 0 AND timestamp > now() - INTERVAL 7 DAY GROUP BY deviceType"`
+  Run it again with `cumulativeLayoutShift` (no /1000) and `interactionToNextPaintUs` in both places; negative values mean "not measured". With fewer than ~20 samples draw no conclusions.
   Targets: LCP < 2500 ms, CLS < 0.1, INP < 200 ms. Propose fixes when above.
 - Database size and old rows: app_events older than 12 months should be deleted (privacy policy) — propose the SQL, don't run it.
 
